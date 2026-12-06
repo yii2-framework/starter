@@ -34,6 +34,19 @@ hand to get them.
 
 The provider-only `config/test_db.php` uses a separate SQLite database at `tests/support/data/test.sqlite`.
 
+## Logging
+
+`config/web.php` and `config/console.php` write `error` and `warning` messages to `runtime/logs/app.log`. Yii appends
+the request context to each message, and by default that context holds `$_GET`, `$_POST`, `$_FILES`, `$_COOKIE`,
+`$_SESSION` and `$_SERVER`. Both files narrow it with `logVars`:
+
+- The web target logs only `$_SERVER['REQUEST_METHOD']` and `$_SERVER['HTTP_USER_AGENT']`. Submitted values such as
+  passwords, cookies, the session and the request URI, which can carry a reset token, stay out of the log.
+- The console target logs no context: in a console command `$_SERVER` is the process environment.
+
+Add an entry to `logVars` when you need another value, for example `'_SERVER.REMOTE_ADDR'`. Both files use scaffold
+`preserve` mode: an existing project keeps its own files, so copy the `logVars` setting by hand to get it.
+
 ## Application parameters
 
 `config/params.php` is loaded by the web and console applications.
