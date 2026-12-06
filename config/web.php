@@ -47,6 +47,13 @@ $config = [
                         'error',
                         'warning',
                     ],
+                    // log only the request values needed for diagnosis: the default context includes `$_POST` (form
+                    // passwords), `$_COOKIE`, `$_SESSION` and `$_SERVER`, which holds the process environment under
+                    // `php -S` and worker runtimes. The request URI stays out too: it can carry a reset token.
+                    'logVars' => [
+                        '_SERVER.REQUEST_METHOD',
+                        '_SERVER.HTTP_USER_AGENT',
+                    ],
                 ],
             ],
             'traceLevel' => YII_DEBUG ? 3 : 0,

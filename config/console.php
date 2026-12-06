@@ -31,6 +31,8 @@ $config = [
                 [
                     'class' => FileTarget::class,
                     'levels' => ['error', 'warning'],
+                    // `$_SERVER` holds the process environment in console commands; keep it out of the log.
+                    'logVars' => [],
                 ],
             ],
         ],
