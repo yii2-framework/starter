@@ -63,7 +63,7 @@ final class ViewContractTest extends Unit
                     (string) file_get_contents($file->getPathname()),
                     $matches
                 ) > 0
-                ) {
+            ) {
                 $rendered = [
                     ...$rendered,
                     ...$matches[1],
