@@ -1,0 +1,4 @@
+interface:
+  display_name: "Yii2 Framework Starter"
+  short_description: "Adopt and update the Starter scaffold safely"
+  default_prompt: "Use $yii2-framework-starter to adopt or update the Starter scaffold while preserving consumer-owned files."

@@ -10,7 +10,7 @@ use Yii;
  * Default {@see ViewRendererInterface} implementation that resolves PHP view templates under `@app/resources/views`
  * and wraps them in the shared `layouts/main.php` layout.
  *
- * Used by `app-base` out of the box. Applications that use another presentation strategy can bind a different
+ * Used by `starter` out of the box. Applications that use another presentation strategy can bind a different
  * implementation in the DI container.
  */
 final class PhpViewRenderer implements ViewRendererInterface

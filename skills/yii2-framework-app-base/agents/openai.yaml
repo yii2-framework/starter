@@ -1,4 +1,0 @@
-interface:
-  display_name: "Yii2 Framework App Base"
-  short_description: "Adopt and update the App Base scaffold safely"
-  default_prompt: "Use $yii2-framework-app-base to adopt or update the App Base scaffold while preserving consumer-owned files."

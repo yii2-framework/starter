@@ -1,5 +1,5 @@
 {
-    "name": "yii2-framework/app-base",
+    "name": "yii2-framework/starter",
     "type": "yii2-scaffold",
     "description": "Shared Yii2 scaffold with standalone actions, authentication, RBAC, mail, views, and CLI tooling.",
     "keywords": [
@@ -40,7 +40,7 @@
         "maglnet/composer-require-checker": "~4.17.0",
         "php-forge/baseline": "^0.1@dev",
         "php-forge/coding-standard": "^0.3@dev",
-        "php-forge/scaffold": "^0.3@dev",
+        "php-forge/scaffold": "^0.4",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-strict-rules": "^2.0.3",

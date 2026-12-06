@@ -9,7 +9,7 @@ use yii\symfonymailer\Mailer;
 use yii\web\{Application, Request, UrlManager};
 
 return [
-    'id' => 'app-base-phpstan',
+    'id' => 'starter-phpstan',
     'phpstan' => [
         'application_type' => Application::class,
     ],

@@ -1,6 +1,6 @@
 # AI assistance
 
-The package owns [yii2-framework-app-base](../skills/yii2-framework-app-base/SKILL.md). Use its workflow for this
+The package owns [yii2-framework-starter](../skills/yii2-framework-starter/SKILL.md). Use its workflow for this
 package's actual installed revision, not a similarly named repository. The canonical source is `skills/`; checkout
 discovery aliases are relative links, not separately edited copies.
 
@@ -11,7 +11,7 @@ discovery aliases are relative links, not separately edited copies.
 Composer metadata declares `extra.skills.source`, but Composer alone does not register a skill in a consumer's client.
 Use the documentation site's
 [one-time Composer setup](https://yii2-framework.github.io/docs/project/ai-agents/#composer-installation) only after
-reviewing the installed synchronizer, explicitly trusting `yii2-framework/app-base` and selecting project destinations.
+reviewing the installed synchronizer, explicitly trusting `yii2-framework/starter` and selecting project destinations.
 
 ```bash
 composer install
@@ -26,8 +26,8 @@ Do not add a synchronizer as a runtime dependency merely to use this guide. A so
 Optional installation from a verified local source uses the pinned installer:
 
 ```bash
-npx skills@1.7.2 add /absolute/path/to/app-base --list
-npx skills@1.7.2 add /absolute/path/to/app-base --skill yii2-framework-app-base --agent claude-code codex opencode
+npx skills@1.7.2 add /absolute/path/to/starter --list
+npx skills@1.7.2 add /absolute/path/to/starter --skill yii2-framework-starter --agent claude-code codex opencode
 ```
 
 List the source first. Use a published source only after verifying that revision includes the skill. Keep project scope;
@@ -35,9 +35,9 @@ installation may require separate approval. A copied installation must be refres
 
 ## Discovery and activation
 
-Codex uses `.agents/skills/yii2-framework-app-base/` and explicit `$yii2-framework-app-base`; Claude Code uses
-`.claude/skills/yii2-framework-app-base/` and `/yii2-framework-app-base`. OpenCode supports the shared discovery paths
-and its native skill tool. Check the installed client's behavior and duplicate names in a fresh session. Copilot support
+Codex uses `.agents/skills/yii2-framework-starter/` and explicit `$yii2-framework-starter`; Claude Code uses
+`.claude/skills/yii2-framework-starter/` and `/yii2-framework-starter`. OpenCode supports the shared discovery paths and
+its native skill tool. Check the installed client's behavior and duplicate names in a fresh session. Copilot support
 must be verified with its installed client, not inferred from a successful model response. Listing a skill is not
 activation.
 
@@ -46,14 +46,14 @@ activation.
 Explicit Codex invocation (adapt the invocation for the selected client):
 
 ```text
-$yii2-framework-app-base
-Explain how to update an app-base consumer with one modified config file and one unmodified action. Show read-only ownership checks and expected preservation without forcing files.
+$yii2-framework-starter
+Explain how to update a starter consumer with one modified config file and one unmodified action. Show read-only ownership checks and expected preservation without forcing files.
 ```
 
 Natural selection test, without naming the skill:
 
 ```text
-An app-base update skipped my edited config file. How do I inspect ownership and keep my changes?
+A starter update skipped my edited config file. How do I inspect ownership and keep my changes?
 ```
 
 Expected verification: Check preserve/replace behavior against scaffold.json and a disposable consumer; no real

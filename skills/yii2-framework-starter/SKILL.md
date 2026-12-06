@@ -1,10 +1,10 @@
 ---
-name: yii2-framework-app-base
-description: Use when adopting or updating the yii2-framework/app-base scaffold, resolving copied-file ownership, or adapting its authentication and presentation layers. Not for general Yii application work unrelated to this scaffold, other scaffold providers, or developing the php-forge/scaffold plugin itself.
+name: yii2-framework-starter
+description: Use when adopting or updating the yii2-framework/starter scaffold, resolving copied-file ownership, or adapting its authentication and presentation layers. Not for general Yii application work unrelated to this scaffold, other scaffold providers, or developing the php-forge/scaffold plugin itself.
 license: BSD-3-Clause
 ---
 
-# Apply the App Base scaffold
+# Apply the Starter scaffold
 
 This package is a `yii2-scaffold` provider, not a self-contained plugin installer. Inspect `composer.json`,
 `scaffold.json`, `docs/scaffold.md` and the consumer's installed scaffold plugin before proposing an update. The current

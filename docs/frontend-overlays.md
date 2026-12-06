@@ -1,6 +1,6 @@
 # Presentation customization
 
-`app-base` includes a complete PHP presentation layer:
+`starter` includes a complete PHP presentation layer:
 
 - `PhpViewRenderer` resolves route-qualified templates below `resources/views/`.
 - `resources/views/layouts/main.php` supplies the document layout and partials.
@@ -52,20 +52,20 @@ standalone actions.
 
 ## Compose another scaffold provider
 
-A separate provider can contribute a complete presentation layer. Declare it after `app-base` so it has precedence for
+A separate provider can contribute a complete presentation layer. Declare it after `starter` so it has precedence for
 overlapping destinations:
 
 ```json
 {
     "require": {
-        "yii2-framework/app-base": "^0.1@dev",
-        "php-forge/scaffold": "^0.3@dev",
+        "yii2-framework/starter": "^0.1@dev",
+        "php-forge/scaffold": "^0.4",
         "vendor/application-presentation": "^1.0"
     },
     "extra": {
         "scaffold": {
             "allowed-packages": [
-                "yii2-framework/app-base",
+                "yii2-framework/starter",
                 "vendor/application-presentation"
             ]
         }

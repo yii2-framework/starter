@@ -96,7 +96,7 @@ After ejection, the application owns the file and future provider operations do 
 Use this sequence after changing the provider constraint:
 
 ```bash
-composer update yii2-framework/app-base php-forge/scaffold --with-dependencies
+composer update yii2-framework/starter php-forge/scaffold --with-dependencies
 vendor/bin/scaffold status
 ```
 
