@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use app\usecases\shared\view\Navigation;
 use UIAwesome\Html\Core\Component\{Item, Menu, NavBar};
 use UIAwesome\Html\Form\{Button, Form, InputHidden};
 use UIAwesome\Html\Form\Values\{ButtonType, Method};
@@ -12,8 +13,11 @@ use yii\web\View;
 /** @var View $this View component instance. */
 $user = Yii::$app->user;
 
-$canViewUsers = $user->isGuest === false && $user->can('viewUsers');
-$logoutForm = $user->isGuest === false
+$items = array_map(
+    static fn(array $item): Item => Item::tag()->label($item['label'])->link(Url::to([$item['route']])),
+    Navigation::items($user),
+);
+$logoutForm = Navigation::canLogout($user)
     ? Form::tag()
         ->action(Url::to(['/user/logout']))
         ->method(Method::POST)
@@ -30,26 +34,5 @@ $logoutForm = $user->isGuest === false
 <?= NavBar::tag()
     ->brandText(Span::tag()->content(Yii::$app->name))
     ->brandLink(Url::to(['/site/home']))
-    ->menu(
-        Menu::tag()->items(
-            Item::tag()
-                ->label('About')
-                ->link(Url::to(['/site/about'])),
-            Item::tag()
-                ->label('Contact')
-                ->link(Url::to(['/site/contact'])),
-            Item::tag()
-                ->label('Sign up')
-                ->link(Url::to(['/user/signup']))
-                ->visible($user->isGuest),
-            Item::tag()
-                ->label('Login')
-                ->link(Url::to(['/user/login']))
-                ->visible($user->isGuest),
-            Item::tag()
-                ->label('Users')
-                ->link(Url::to(['/user/index']))
-                ->visible($canViewUsers),
-        ),
-    )
+    ->menu(Menu::tag()->items(...$items))
     ->suffix($logoutForm);
