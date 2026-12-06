@@ -65,6 +65,10 @@ $config = [
                 'application/json' => JsonParser::class,
             ],
         ],
+        'session' => [
+            // reject a session ID the server did not issue, so an attacker cannot fix the ID a visitor will use.
+            'useStrictMode' => true,
+        ],
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
