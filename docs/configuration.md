@@ -11,11 +11,26 @@ not overwritten by later provider updates.
 return [
     'class' => \yii\db\Connection::class,
     'dsn' => 'sqlite:' . dirname(__DIR__) . '/runtime/db.sqlite',
+    'attributes' => [PDO::ATTR_TIMEOUT => 10],
+    'on afterOpen' => static function (\yii\base\Event $event): void { /* WAL for SQLite */ },
 ];
 ```
 
+The file prepares SQLite for several PHP processes that read and write the same database, such as PHP-FPM children or
+worker runtimes:
+
+- `PDO::ATTR_TIMEOUT` makes a connection wait up to 10 seconds for a lock held by another process instead of failing
+  with `database is locked`.
+- The `afterOpen` handler switches the database to write-ahead logging (`PRAGMA journal_mode = WAL`) with
+  `PRAGMA synchronous = NORMAL`, so readers continue while one process writes. The mode is stored in the database file,
+  and SQLite creates `db.sqlite-wal` and `db.sqlite-shm` next to it, so `runtime/` must be writable.
+- The handler runs only for the `sqlite` driver; with another DSN it does nothing and can be removed.
+
 Configure the `dsn`, credentials, and driver options required by the target database. Both the web and console
 applications use this file, so migrations and web requests share the same connection.
+
+`config/db.php` uses scaffold `preserve` mode: an existing project keeps its own file, so copy these two settings by
+hand to get them.
 
 The provider-only `config/test_db.php` uses a separate SQLite database at `tests/support/data/test.sqlite`.
 
