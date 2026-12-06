@@ -94,6 +94,11 @@ $config = [
     ],
     'actionNamespace' => 'app\\usecases',
     'defaultRoute' => 'site/home',
+    // reset the peak memory counter, so `memory_get_peak_usage()` covers this request also in a process that serves
+    // several requests, as a worker runtime does; the debug toolbar and the logs read that counter.
+    'on beforeRequest' => static function (): void {
+        memory_reset_peak_usage();
+    },
     'params' => $params,
     'viewPath' => '@app/resources/views',
 ];

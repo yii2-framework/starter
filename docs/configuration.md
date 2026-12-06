@@ -61,6 +61,13 @@ The file uses scaffold `preserve` mode: an existing project keeps its own, so ad
 ],
 ```
 
+## Peak memory per request
+
+`config/web.php` calls `memory_reset_peak_usage()` in a `beforeRequest` handler. Under PHP-FPM every request starts a
+new process state and the call changes nothing. In a process that serves several requests, such as a worker runtime, the
+peak would otherwise be the highest value since the process started; with the reset, `memory_get_peak_usage()`, the
+debug toolbar and the logs report the peak of the current request.
+
 ## Application parameters
 
 `config/params.php` is loaded by the web and console applications.
