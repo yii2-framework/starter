@@ -16,13 +16,17 @@ use yii\db\Connection;
 final class DbConfigTest extends Unit
 {
     /**
+     * Connection opened on the temporary database file, closed after the test.
+     */
+    private Connection|null $db = null;
+    /**
      * Absolute path of the temporary database file of the test.
      */
     private string $file = '';
 
     public function testConnectionWaitsForLocksAndUsesTheWriteAheadLog(): void
     {
-        $db = $this->connection("sqlite:{$this->file}");
+        $db = $this->db = $this->connection("sqlite:{$this->file}");
 
         $db->open();
 
@@ -35,8 +39,6 @@ final class DbConfigTest extends Unit
             ],
             "The connection should use the 'wal' journal, wait '10' seconds for a lock and sync at level 'NORMAL'.",
         );
-
-        $db->close();
     }
 
     public function testOpenHookLeavesOtherConnectionsAlone(): void
@@ -90,9 +92,18 @@ final class DbConfigTest extends Unit
 
     protected function _after(): void
     {
+        // Windows keeps a database file locked until its last handle is released, so the connection is closed and
+        // every reference to its PDO instance is collected before the files are removed.
+        $this->db?->close();
+
+        $this->db = null;
+
+        gc_collect_cycles();
+
         foreach ([$this->file, "{$this->file}-wal", "{$this->file}-shm"] as $file) {
+            // a file the system still holds is left in the temporary directory; it is not what the test checks.
             if (is_file($file)) {
-                unlink($file);
+                @unlink($file);
             }
         }
     }
