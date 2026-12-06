@@ -46,11 +46,12 @@ ownership commands.
 
 ## Requirements
 
-- PHP `>=8.3`.
+- PHP `>=8.3`. On PHP 8.6 add `--ignore-platform-req=php` to the Composer commands until `ezyang/htmlpurifier`, a
+  requirement of Yii 22.0, allows it.
 - PHP ctype support, supplied by the extension or a Composer-compatible polyfill.
 - Composer `^2.10`.
 - Yii `^22.0@dev`.
-- Scaffold plugin `^0.3` in the consumer project.
+- Scaffold plugin `^0.4` in the consumer project.
 
 ## Quick start
 

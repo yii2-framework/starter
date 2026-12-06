@@ -4,7 +4,9 @@ This guide creates a new Yii2 application from `yii2-framework/starter`.
 
 ## Requirements
 
-- PHP `8.3` or later with ctype support, the extensions required by Yii, and the selected database driver.
+- PHP `8.3` or later with ctype support, the extensions required by Yii, and the selected database driver. On PHP 8.6
+  add `--ignore-platform-req=php` to the Composer commands: `ezyang/htmlpurifier` 4.19, required by Yii 22.0, allows PHP
+  up to 8.5.
 - Composer `2.10` or later.
 - SQLite for the default database configuration, or another Yii-supported database configured before migration.
 

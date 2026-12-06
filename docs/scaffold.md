@@ -51,6 +51,21 @@ application code and templates default to `replace`.
 The plugin also supports `append` and `prepend`; this provider does not use them. See the upstream [file-mode
 reference][modes] for their contracts.
 
+### What to expect from an update
+
+| Paths                                               | Mode       | After `composer update`                                                                   |
+| --------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| `src/**`, `resources/**`, `public/index.php`, `yii` | `replace`  | Updated while you have not edited the file. An edited file is skipped and reported.       |
+| `config/*.php`, `rbac/*.php`, `public/images/**`    | `preserve` | Never updated. A fix to one of them arrives as a note in the changelog, to apply by hand. |
+
+- Editing a `replace` file is a decision to maintain it: from then on it stops receiving fixes, and
+  `vendor/bin/scaffold status` reports it as `modified`, or as `conflict` once the provider changes it too. Run
+  `vendor/bin/scaffold diff <file>` to see what you are missing, `reapply <file> --force` to take the provider version
+  back, or `eject <file> --yes` to keep yours for good.
+- The plugin does not merge a provider change into a file you edited.
+- A `preserve` file you edited does not fail `vendor/bin/scaffold status --exit-code`; `config/params.php` is edited
+  from the first install, because the Yii installer writes the cookie validation key into it.
+
 ## Lock file
 
 `scaffold-lock.json` records each destination, provider, source path, mode, and content hash. Consumer applications
@@ -69,8 +84,9 @@ vendor/bin/scaffold status
 vendor/bin/scaffold diff src/usecases/user/LoginAction.php
 ```
 
-`status` reports each tracked path as `synced`, `modified`, or `missing`. `diff` compares a destination with its current
-provider source.
+`status` reports each tracked path with a state such as `synced`, `modified`, `outdated`, `conflict`, `missing` or
+`orphan`; the upstream [console reference][console] defines all of them. `diff` shows what applying the provider would
+change in a destination.
 
 ## Reapply or take ownership
 
@@ -103,6 +119,22 @@ vendor/bin/scaffold status
 Review every warning and diff before forcing a file. Do not overwrite application modifications merely to make status
 output clean.
 
+## Adding a presentation layer
+
+A layer is another scaffold provider that ships only the files that differ from this one, for example the views of a CSS
+framework. It declares `extends` on `yii2-framework/starter`, so it is applied after it wherever the project lists it.
+Require it and add it:
+
+```bash
+composer require vendor/application-presentation
+vendor/bin/scaffold add vendor/application-presentation          # shows what changes in composer.json
+vendor/bin/scaffold add vendor/application-presentation --yes    # applies it and writes the files
+```
+
+`vendor/bin/scaffold remove vendor/application-presentation --yes` takes it out again: the views go back to the ones of
+this provider, and the files only the layer shipped stay on disk as orphans until `vendor/bin/scaffold prune --force`.
+The [view contract](frontend-overlays.md#view-contract) lists the paths a layer overrides.
+
 ## Uninstalling
 
 Remove the provider from `require` and `extra.scaffold.allowed-packages`, then run `composer update`. Review the
@@ -116,5 +148,6 @@ remaining application files manually; removing the package does not imply that c
 - [Dependency policy](dependencies.md)
 - [Testing and quality](testing.md)
 
+[console]: https://github.com/php-forge/scaffold/blob/main/docs/console.md
 [modes]: https://github.com/php-forge/scaffold/blob/main/docs/modes.md
 [scaffold]: https://github.com/php-forge/scaffold
