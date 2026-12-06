@@ -47,6 +47,20 @@ the request context to each message, and by default that context holds `$_GET`, 
 Add an entry to `logVars` when you need another value, for example `'_SERVER.REMOTE_ADDR'`. Both files use scaffold
 `preserve` mode: an existing project keeps its own files, so copy the `logVars` setting by hand to get it.
 
+## Session
+
+`config/web.php` turns on `useStrictMode` for the `session` component. PHP then accepts only session IDs it issued
+itself: when a request arrives with an unknown ID, it starts a session under a new one. Without it, an attacker can hand
+a visitor an ID of their choice and wait for that visitor to sign in (session fixation).
+
+The file uses scaffold `preserve` mode: an existing project keeps its own, so add the setting by hand to get it:
+
+```php
+'session' => [
+    'useStrictMode' => true,
+],
+```
+
 ## Application parameters
 
 `config/params.php` is loaded by the web and console applications.
