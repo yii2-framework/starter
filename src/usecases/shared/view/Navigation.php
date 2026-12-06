@@ -26,6 +26,7 @@ final class Navigation
     {
         return $user->isGuest === false;
     }
+
     /**
      * Returns the entries the visitor may follow, in display order.
      *

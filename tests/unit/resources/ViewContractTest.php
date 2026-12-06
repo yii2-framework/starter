@@ -61,7 +61,8 @@ final class ViewContractTest extends Unit
                 preg_match_all(
                     "/->render\(\s*'([a-z-]+\/[a-z-]+)'/",
                     (string) file_get_contents($file->getPathname()),
-                    $matches) > 0
+                    $matches
+                ) > 0
                 ) {
                 $rendered = [
                     ...$rendered,
