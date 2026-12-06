@@ -1,6 +1,6 @@
 # Installation guide
 
-This guide creates a new Yii2 application from `yii2-framework/app-base`.
+This guide creates a new Yii2 application from `yii2-framework/starter`.
 
 ## Requirements
 
@@ -19,14 +19,14 @@ Create an empty directory and add this root package manifest:
 {
     "name": "my-company/my-app",
     "type": "project",
-    "description": "A Yii2 application based on yii2-framework/app-base.",
+    "description": "A Yii2 application based on yii2-framework/starter.",
     "license": "proprietary",
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "yii2-framework/app-base": "^0.1@dev",
-        "php-forge/scaffold": "^0.3@dev"
+        "yii2-framework/starter": "^0.1@dev",
+        "php-forge/scaffold": "^0.4"
     },
     "autoload": {
         "psr-4": {
@@ -36,7 +36,7 @@ Create an empty directory and add this root package manifest:
     "extra": {
         "scaffold": {
             "allowed-packages": [
-                "yii2-framework/app-base"
+                "yii2-framework/starter"
             ]
         },
         "yii\\composer\\Installer::postCreateProject": {

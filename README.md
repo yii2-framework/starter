@@ -5,29 +5,29 @@
         <source media="(prefers-color-scheme: light)" srcset="https://www.yiiframework.com/image/design/logo/yii3_full_for_light.svg">
         <img src="https://www.yiiframework.com/image/design/logo/yii3_full_for_light.svg" alt="Yii Framework" width="80%">
     </picture>
-    <h1 align="center">App Base</h1>
+    <h1 align="center">Starter</h1>
 </p>
 <!-- markdownlint-enable MD041 -->
 
 <p align="center">
-    <a href="https://github.com/yii2-framework/app-base/actions/workflows/build.yml">
-        <img src="https://img.shields.io/github/actions/workflow/status/yii2-framework/app-base/build.yml?style=for-the-badge&logo=github&label=Build" alt="Build">
+    <a href="https://github.com/yii2-framework/starter/actions/workflows/build.yml">
+        <img src="https://img.shields.io/github/actions/workflow/status/yii2-framework/starter/build.yml?style=for-the-badge&logo=github&label=Build" alt="Build">
     </a>
-    <a href="https://codecov.io/github/yii2-framework/app-base" target="_blank">
-        <img src="https://img.shields.io/codecov/c/github/yii2-framework/app-base.svg?style=for-the-badge&logo=codecov&logoColor=white&label=Coverage" alt="Coverage">
+    <a href="https://codecov.io/github/yii2-framework/starter" target="_blank">
+        <img src="https://img.shields.io/codecov/c/github/yii2-framework/starter.svg?style=for-the-badge&logo=codecov&logoColor=white&label=Coverage" alt="Coverage">
     </a>
-    <a href="https://github.com/yii2-framework/app-base/actions/workflows/static.yml">
-        <img src="https://img.shields.io/github/actions/workflow/status/yii2-framework/app-base/static.yml?style=for-the-badge&logo=github&label=PHPStan" alt="PHPStan">
+    <a href="https://github.com/yii2-framework/starter/actions/workflows/static.yml">
+        <img src="https://img.shields.io/github/actions/workflow/status/yii2-framework/starter/static.yml?style=for-the-badge&logo=github&label=PHPStan" alt="PHPStan">
     </a>
 </p>
 
-`yii2-framework/app-base` is a reusable Yii2 application scaffold. It provides standalone web actions, user
+`yii2-framework/starter` is a reusable Yii2 application scaffold. It provides standalone web actions, user
 authentication, RBAC configuration, migrations, mail templates, semantic PHP views, console tooling, and secure web
 entry points.
 
 <picture>
-    <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/yii2-framework/app-base/main/docs/svgs/features-mobile.svg">
-    <img src="https://raw.githubusercontent.com/yii2-framework/app-base/main/docs/svgs/features.svg" alt="Feature overview" style="width: 100%;">
+    <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/yii2-framework/starter/main/docs/svgs/features-mobile.svg">
+    <img src="https://raw.githubusercontent.com/yii2-framework/starter/main/docs/svgs/features.svg" alt="Feature overview" style="width: 100%;">
 </picture>
 
 ## How it works
@@ -41,7 +41,7 @@ The scaffold distinguishes between two modes used by this provider:
 - `replace`: updates an unmodified file and skips a file changed by the consumer.
 - `preserve`: creates a missing file but never overwrites an existing one.
 
-See the [scaffold workflow](https://github.com/yii2-framework/app-base/blob/main/docs/scaffold.md) for update and
+See the [scaffold workflow](https://github.com/yii2-framework/starter/blob/main/docs/scaffold.md) for update and
 ownership commands.
 
 ## Requirements
@@ -50,7 +50,7 @@ ownership commands.
 - PHP ctype support, supplied by the extension or a Composer-compatible polyfill.
 - Composer `^2.10`.
 - Yii `^22.0@dev`.
-- Scaffold plugin `^0.3@dev` in the consumer project.
+- Scaffold plugin `^0.3` in the consumer project.
 
 ## Quick start
 
@@ -64,8 +64,8 @@ Create an empty project directory with this `composer.json`:
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "yii2-framework/app-base": "^0.1@dev",
-        "php-forge/scaffold": "^0.3@dev"
+        "yii2-framework/starter": "^0.1@dev",
+        "php-forge/scaffold": "^0.4"
     },
     "autoload": {
         "psr-4": {
@@ -75,7 +75,7 @@ Create an empty project directory with this `composer.json`:
     "extra": {
         "scaffold": {
             "allowed-packages": [
-                "yii2-framework/app-base"
+                "yii2-framework/starter"
             ]
         },
         "yii\\composer\\Installer::postCreateProject": {
@@ -146,26 +146,26 @@ yii                           Console entry point
 
 The bundled views generate semantic HTML through UI Awesome packages. The provider intentionally does not impose a CSS
 framework, JavaScript runtime, or asset build pipeline. See
-[presentation customization](https://github.com/yii2-framework/app-base/blob/main/docs/frontend-overlays.md) for
-styling, view ownership, and alternate renderer options.
+[presentation customization](https://github.com/yii2-framework/starter/blob/main/docs/frontend-overlays.md) for styling,
+view ownership, and alternate renderer options.
 
 ## Security before deployment
 
 The default administrator credentials, SQLite database, and file-based mail transport are development conveniences.
 Complete the
-[production checklist](https://github.com/yii2-framework/app-base/blob/main/docs/configuration.md#production-checklist)
+[production checklist](https://github.com/yii2-framework/starter/blob/main/docs/configuration.md#production-checklist)
 before exposing a generated application.
 
 ## Documentation
 
 Practical guides for installing, configuring, updating and testing an application generated from this scaffold.
 
-- 📚 [Installation guide](https://github.com/yii2-framework/app-base/blob/main/docs/installation.md)
-- ⚙️ [Configuration reference](https://github.com/yii2-framework/app-base/blob/main/docs/configuration.md)
-- 🧱 [Scaffold workflow](https://github.com/yii2-framework/app-base/blob/main/docs/scaffold.md)
-- 🎨 [Presentation customization](https://github.com/yii2-framework/app-base/blob/main/docs/frontend-overlays.md)
-- 📦 [Dependency policy](https://github.com/yii2-framework/app-base/blob/main/docs/dependencies.md)
-- 🧪 [Testing and quality](https://github.com/yii2-framework/app-base/blob/main/docs/testing.md)
+- 📚 [Installation guide](https://github.com/yii2-framework/starter/blob/main/docs/installation.md)
+- ⚙️ [Configuration reference](https://github.com/yii2-framework/starter/blob/main/docs/configuration.md)
+- 🧱 [Scaffold workflow](https://github.com/yii2-framework/starter/blob/main/docs/scaffold.md)
+- 🎨 [Presentation customization](https://github.com/yii2-framework/starter/blob/main/docs/frontend-overlays.md)
+- 📦 [Dependency policy](https://github.com/yii2-framework/starter/blob/main/docs/dependencies.md)
+- 🧪 [Testing and quality](https://github.com/yii2-framework/starter/blob/main/docs/testing.md)
 
 ## AI assistance
 
@@ -174,13 +174,13 @@ of a page by appending `index.md` to its URL. The
 [AI agents guide](https://yii2-framework.github.io/docs/project/ai-agents/) covers skill installation, client setup and
 verification.
 
-- 🤖 [`yii2-framework-app-base` skill](https://github.com/yii2-framework/app-base/blob/main/docs/agents.md): adopting
-  and updating the scaffold, copied-file ownership, and adapting its authentication and presentation layers.
+- 🤖 [`yii2-framework-starter` skill](https://github.com/yii2-framework/starter/blob/main/docs/agents.md): adopting and
+  updating the scaffold, copied-file ownership, and adapting its authentication and presentation layers.
 - 🧭 [`yii2-framework` skill](https://yii2-framework.github.io/docs/guide/skills/yii2-framework/): Yii 22.0 application
   conventions.
 
 The hosted documentation covers Yii 22.0. If it does not match the installed revision or is unavailable, use the
-[repository guides](#documentation), the [skill source](skills/yii2-framework-app-base/SKILL.md), the source PHPDoc and
+[repository guides](#documentation), the [skill source](skills/yii2-framework-starter/SKILL.md), the source PHPDoc and
 the [changelog](CHANGELOG.md).
 
 ## Package information
@@ -190,13 +190,13 @@ the [changelog](CHANGELOG.md).
 
 ## Project status
 
-[![PHPStan Level Max](https://img.shields.io/badge/PHPStan-Level%20Max-4F5D95.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/yii2-framework/app-base/actions/workflows/static.yml)
-[![Quality](https://img.shields.io/github/actions/workflow/status/yii2-framework/app-base/quality.yml?style=for-the-badge&label=Quality&logo=github)](https://github.com/yii2-framework/app-base/actions/workflows/quality.yml)
+[![PHPStan Level Max](https://img.shields.io/badge/PHPStan-Level%20Max-4F5D95.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/yii2-framework/starter/actions/workflows/static.yml)
+[![Quality](https://img.shields.io/github/actions/workflow/status/yii2-framework/starter/quality.yml?style=for-the-badge&label=Quality&logo=github)](https://github.com/yii2-framework/starter/actions/workflows/quality.yml)
 
 ## Security
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yii2-framework/app-base/badge?style=for-the-badge)](https://scorecard.dev/viewer/?uri=github.com/yii2-framework/app-base)
-[![Zizmor](https://img.shields.io/github/actions/workflow/status/yii2-framework/app-base/security.yml?style=for-the-badge&label=Zizmor&logo=github)](https://github.com/yii2-framework/app-base/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yii2-framework/starter/badge?style=for-the-badge)](https://scorecard.dev/viewer/?uri=github.com/yii2-framework/starter)
+[![Zizmor](https://img.shields.io/github/actions/workflow/status/yii2-framework/starter/security.yml?style=for-the-badge&label=Zizmor&logo=github)](https://github.com/yii2-framework/starter/actions/workflows/security.yml)
 
 ## Built with AI
 
