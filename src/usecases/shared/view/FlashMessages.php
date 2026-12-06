@@ -19,8 +19,8 @@ use function is_scalar;
 final class FlashMessages
 {
     /**
-     * Returns the pending messages, grouped by level, and removes them from the session as Yii does when a flash is
-     * read.
+     * Returns the pending messages, grouped by level. Reading does not remove them: Yii drops a flash at the start of
+     * the next request, so a second call in the same request returns the same messages.
      *
      * A session that was never started is left alone: reading it would start one for every visitor.
      *
