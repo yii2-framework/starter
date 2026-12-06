@@ -28,6 +28,47 @@ vendor/bin/scaffold eject resources/views/site/home.php --yes
 Add styles and scripts through an application-owned asset bundle or build pipeline. The base package does not assume a
 specific frontend framework.
 
+## View contract
+
+A presentation layer overrides a template by shipping a file with the same path, so the paths below are a contract: a
+rename, a new template or a removed one is a breaking change, and a test in this package fails until it is made on
+purpose.
+
+| View                             | Parameters                                                     |
+| -------------------------------- | -------------------------------------------------------------- |
+| `site/about`                     | None.                                                          |
+| `site/contact`                   | `ContactForm $model`.                                          |
+| `site/error`                     | `Throwable $exception`, `string $message`, `string $name`.     |
+| `site/home`                      | None.                                                          |
+| `user/index`                     | `ActiveDataProvider $dataProvider`, `UserSearch $searchModel`. |
+| `user/login`                     | `LoginForm $model`.                                            |
+| `user/request-password-reset`    | `PasswordResetRequestForm $model`.                             |
+| `user/resend-verification-email` | `ResendVerificationEmailForm $model`.                          |
+| `user/reset-password`            | `ResetPasswordForm $model`, `string $token`.                   |
+| `user/signup`                    | `SignupForm $model`.                                           |
+| `user/verify-email`              | `VerifyEmailForm $model`, `string $token`.                     |
+
+Each view is `resources/views/<name>.php`. The layout is made of four files below `resources/views/layouts/`:
+
+| File                   | Role                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `main.php`             | Document skeleton; receives `string $content` and includes the three files below. |
+| `head.php`             | `<head>`: charset, viewport, title and the assets registered in the view.         |
+| `component/menu.php`   | Main navigation and the logout form.                                              |
+| `component/alerts.php` | Flash messages.                                                                   |
+
+The two components only draw. What they show is decided in `src/`, so a layer that replaces them keeps the same entries
+and rules without copying them:
+
+- `app\usecases\shared\view\Navigation::items($user)` returns the label and route of every entry the visitor may follow,
+  and `Navigation::canLogout($user)` whether to offer the logout form, which posts to `/user/logout` with the CSRF
+  token.
+- `app\usecases\shared\view\FlashMessages::collect($session)` returns the pending messages grouped as `success`, `error`
+  and `errors` (the validation messages of a form).
+
+The mail templates below `resources/mail/` (`emailVerify-*`, `passwordResetToken-*` and their two layouts) are part of
+the same contract.
+
 ## Replace the renderer
 
 Standalone actions depend on `app\usecases\shared\view\ViewRendererInterface`, not directly on Yii PHP views. A consumer
