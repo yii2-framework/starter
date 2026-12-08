@@ -106,6 +106,27 @@ real transport before production.
 When `YII_ENV=dev`, the debug module is bootstrapped. The debug package is a runtime dependency because the shipped
 configuration references its module class.
 
+### Extension points
+
+`config/web.php` is extended with files, not edited. Each file returns an array:
+
+| Directory           | Joins                   | Example                                                |
+| ------------------- | ----------------------- | ------------------------------------------------------ |
+| `config/bootstrap/` | the `bootstrap` list    | `[Bootstrap::class]`                                   |
+| `config/container/` | the `container` section | `['definitions' => [Interface::class => Impl::class]]` |
+| `config/modules/`   | the `modules` section   | `['api' => ['class' => Module::class]]`                |
+
+- The items of a `config/bootstrap/` file are appended to the list, after the ones `config/web.php` declares: a class
+  that implements `yii\base\BootstrapInterface`, a component ID or a module ID.
+- The files of a directory are read in file name order. `container` and `modules` are merged key by key: a later file
+  changes one key of a definition and keeps the others.
+- A file that does not return an array stops the application with an `InvalidArgumentException` that names it.
+- The directories are optional, and the starter ships none. A scaffold layer adds its own file there, for example a
+  worker runtime that binds the PSR-17 factories in `config/container/psr.php`, so no layer ships a second
+  `config/web.php`.
+- `config/modules/debug.php` changes the debug module, its class included, only when `YII_ENV=dev`; in any other
+  environment the `debug` module is removed whatever a file declares.
+
 ## Console application
 
 `config/console.php` provides:

@@ -114,4 +114,36 @@ if (YII_ENV === 'dev') {
     ];
 }
 
+// extension points: a layer adds a file instead of editing this one. Every `config/bootstrap/*.php`,
+// `config/container/*.php` and `config/modules/*.php` returns an array that joins, in file name order, the section with
+// the same name: the items of `bootstrap` are appended, the other two are merged key by key.
+$sections = [
+    'bootstrap',
+    'container',
+    'modules',
+];
+
+foreach ($sections as $section) {
+    $files = glob(__DIR__ . "/{$section}/*.php");
+
+    foreach ($files === false ? [] : $files as $file) {
+        $fragment = require $file;
+
+        if (!is_array($fragment)) {
+            throw new \InvalidArgumentException(
+                "The '{$file}' file must return an array.",
+            );
+        }
+
+        $config[$section] = $section === 'bootstrap'
+            ? [...$config[$section], ...array_values($fragment)]
+            : array_replace_recursive($config[$section] ?? [], $fragment);
+    }
+}
+
+if (YII_ENV !== 'dev') {
+    // the debugger belongs to development only, also when a fragment configures it.
+    unset($config['modules']['debug']);
+}
+
 return $config;

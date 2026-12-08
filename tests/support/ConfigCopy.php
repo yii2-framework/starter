@@ -27,7 +27,13 @@ trait ConfigCopy
 
         $source = dirname(__DIR__, 2) . '/config';
 
-        foreach (['console.php', 'db.php', 'web.php'] as $file) {
+        $files = [
+            'console.php',
+            'db.php',
+            'web.php',
+        ];
+
+        foreach ($files as $file) {
             copy("{$source}/{$file}", "{$this->configDirectory}/{$file}");
         }
 
@@ -55,6 +61,18 @@ trait ConfigCopy
      */
     private function removeConfig(): void
     {
+        foreach (['bootstrap', 'container', 'modules'] as $directory) {
+            $files = glob("{$this->configDirectory}/{$directory}/*.php");
+
+            foreach ($files === false ? [] : $files as $file) {
+                unlink($file);
+            }
+
+            if (is_dir("{$this->configDirectory}/{$directory}")) {
+                rmdir("{$this->configDirectory}/{$directory}");
+            }
+        }
+
         foreach (['console.php', 'db.php', 'params.php', 'web.php'] as $file) {
             if (is_file("{$this->configDirectory}/{$file}")) {
                 unlink("{$this->configDirectory}/{$file}");
@@ -64,5 +82,20 @@ trait ConfigCopy
         if (is_dir($this->configDirectory)) {
             rmdir($this->configDirectory);
         }
+    }
+
+    /**
+     * Writes a file into the copy, creating its directory; `$file` is relative to the copy, such as
+     * `container/psr.php`.
+     */
+    private function writeConfig(string $file, string $content): void
+    {
+        $directory = dirname("{$this->configDirectory}/{$file}");
+
+        if (!is_dir($directory)) {
+            mkdir($directory);
+        }
+
+        file_put_contents("{$this->configDirectory}/{$file}", $content);
     }
 }
