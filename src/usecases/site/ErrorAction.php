@@ -41,7 +41,9 @@ final class ErrorAction extends Action
      */
     public function run(): Response|string
     {
-        $exception = Yii::$app->errorHandler->exception ?? new NotFoundHttpException(Yii::t('yii', 'Page not found.'));
+        $exception = Yii::$app->errorHandler->exception ?? new NotFoundHttpException(
+            Yii::t('yii', 'Page not found.'),
+        );
 
         Yii::$app->response->setStatusCodeByException($exception);
 
@@ -90,6 +92,8 @@ final class ErrorAction extends Action
         $name = $exception instanceof Exception ? $exception->getName() : Yii::t('yii', 'Error');
         $code = $exception instanceof HttpException ? $exception->statusCode : $exception->getCode();
 
-        return $code !== 0 ? "{$name} (#{$code})" : $name;
+        return $code !== 0
+            ? "{$name} (#{$code})"
+            : $name;
     }
 }

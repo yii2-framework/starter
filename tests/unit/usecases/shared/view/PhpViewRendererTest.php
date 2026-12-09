@@ -98,7 +98,7 @@ final class PhpViewRendererTest extends Unit
         $_SERVER['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains(
+        $this->expectExceptionMessage(
             "The 'site/error' view requires string 'name' and 'message' parameters.",
         );
 
