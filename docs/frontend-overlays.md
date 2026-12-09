@@ -91,6 +91,13 @@ The interface accepts route-qualified names such as `site/about` and `user/login
 returns either a string or `yii\web\Response`. Business workflows, redirects, validation, and access rules remain in the
 standalone actions.
 
+The error action renders `site/error` through the bound renderer for every request, AJAX requests included, with the
+parameters listed in the view contract. A replacement renderer therefore decides how its client receives an error, and
+has to accept `site/error` for any request. The bundled `PhpViewRenderer` answers `site/error` for an AJAX request
+(`X-Requested-With: XMLHttpRequest`) with the plain-text summary `<name>: <message>`, for example
+`Not Found (#404): Page not found.`, without template or layout; it renders every other view, and `site/error` for any
+other request, inside the layout. A replacement renderer that wants the same answer for AJAX requests implements it.
+
 ## Compose another scaffold provider
 
 A separate provider can contribute a complete presentation layer. Declare it after `starter` so it has precedence for
