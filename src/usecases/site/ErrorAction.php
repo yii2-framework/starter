@@ -50,7 +50,7 @@ final class ErrorAction extends Action
         $name = $this->resolveName($exception);
         $message = $this->resolveMessage($exception);
 
-        return $this->view->render(
+        $result = $this->view->render(
             'site/error',
             [
                 'exception' => $exception,
@@ -58,6 +58,13 @@ final class ErrorAction extends Action
                 'name' => $name,
             ],
         );
+
+        if ($result instanceof Response) {
+            // the error handler sends a returned response in place of the application one, which holds the status.
+            $result->setStatusCodeByException($exception);
+        }
+
+        return $result;
     }
 
     /**

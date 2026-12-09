@@ -66,6 +66,11 @@ final class ErrorActionTest extends Unit
             Yii::$app->response->statusCode,
             'Status must match the HttpException code.',
         );
+        self::assertSame(
+            404,
+            $page->statusCode,
+            'Response the renderer returns must carry the HttpException code, because the error handler sends it.',
+        );
     }
 
     public function testActionErrorHidesNonUserExceptionMessage(): void
