@@ -94,7 +94,8 @@ debug toolbar and the logs report the peak of the current request.
 - `actionNamespace` as `app\usecases`, allowing routes such as `site/home` to resolve standalone action classes.
 - `user.identityClass` as `app\usecases\shared\user\User`.
 - `yii\rbac\PhpManager` using the preserved files under `rbac/`.
-- `site/error` as the standalone error action.
+- `site/error` as the standalone error action, which renders every error, AJAX requests included, through the bound view
+  renderer.
 - pretty URLs without the entry-script name.
 - CSRF validation and a required cookie validation key.
 - `ViewRendererInterface` with the bundled `PhpViewRenderer` implementation.

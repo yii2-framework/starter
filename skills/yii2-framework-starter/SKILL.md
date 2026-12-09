@@ -39,6 +39,9 @@ Do not "fix" these in the provider; they are intended.
 - `config/test.php`, `config/test_db.php` and `public/index-test.php` are excluded from the scaffold copy on purpose; a
   consumer without them is not a broken installation.
 - A `preserve` path that differs from the provider after an update is the expected result, not a failed synchronization.
+- `ErrorAction` hands every error, AJAX requests included, to the bound `ViewRendererInterface`; the plain-text AJAX
+  answer lives in `PhpViewRenderer`. Do not move that check back into the action: a renderer bound by a presentation
+  layer must receive the error view.
 
 ## Verify
 

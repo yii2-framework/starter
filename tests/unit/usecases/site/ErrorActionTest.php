@@ -4,24 +4,83 @@ declare(strict_types=1);
 
 namespace app\tests\unit\usecases\site;
 
-use app\usecases\shared\view\PhpViewRenderer;
+use app\tests\provider\ErrorActionProvider;
+use app\tests\support\spies\ViewRendererSpy;
+use app\usecases\shared\view\{PhpViewRenderer, ViewRendererInterface};
 use app\usecases\site\ErrorAction;
+use Codeception\Attribute\DataProvider;
 use Codeception\Test\Unit;
 use RuntimeException;
+use Throwable;
 use Yii;
-use yii\web\HttpException;
+use yii\helpers\Html;
+use yii\web\{HttpException, Response};
 
 /**
- * Unit tests for {@see ErrorAction} exception rendering, status mapping, and message filtering.
+ * Unit tests for {@see ErrorAction} exception rendering, status mapping, message filtering, and renderer hand-off.
+ *
+ * {@see ErrorActionProvider} for test case data providers.
  */
 final class ErrorActionTest extends Unit
 {
+    public function testActionErrorHandsAjaxRequestToBoundRenderer(): void
+    {
+        $_SERVER['REQUEST_URI'] = '/site/error';
+        $_SERVER['SERVER_NAME'] = 'localhost';
+        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest';
+
+        $exception = new HttpException(404, 'Page not found');
+        $page = new Response(['format' => Response::FORMAT_JSON]);
+        $renderer = new ViewRendererSpy($page);
+
+        Yii::$app->errorHandler->exception = $exception;
+
+        Yii::$container->set(
+            ViewRendererInterface::class,
+            $renderer,
+        );
+
+        $response = Yii::$app->runAction('site/error');
+
+        self::assertSame(
+            $page,
+            $response,
+            'Response must be the one the bound renderer returns.',
+        );
+        self::assertSame(
+            [
+                [
+                    'view' => 'site/error',
+                    'params' => [
+                        'exception' => $exception,
+                        'message' => 'Page not found',
+                        'name' => 'Not Found (#404)',
+                    ],
+                ],
+            ],
+            $renderer->calls,
+            'Renderer must receive the error view and its parameters once.',
+        );
+        self::assertSame(
+            404,
+            Yii::$app->response->statusCode,
+            'Status must match the HttpException code.',
+        );
+        self::assertSame(
+            404,
+            $page->statusCode,
+            'Response the renderer returns must carry the HttpException code, because the error handler sends it.',
+        );
+    }
+
     public function testActionErrorHidesNonUserExceptionMessage(): void
     {
         $_SERVER['REQUEST_URI'] = '/site/error';
         $_SERVER['SERVER_NAME'] = 'localhost';
 
-        Yii::$app->errorHandler->exception = new RuntimeException('Database connection lost');
+        Yii::$app->errorHandler->exception = new RuntimeException(
+            'Database connection lost',
+        );
 
         $action = new ErrorAction(new PhpViewRenderer());
 
@@ -53,13 +112,17 @@ final class ErrorActionTest extends Unit
         );
     }
 
-    public function testActionErrorReturnsPlainTextForAjaxRequest(): void
-    {
+    #[DataProvider(ErrorActionProvider::class . '::errors')]
+    public function testActionErrorRendersPageForRegularRequest(
+        Throwable|null $exception,
+        string $name,
+        string $message,
+        int $status,
+    ): void {
         $_SERVER['REQUEST_URI'] = '/site/error';
         $_SERVER['SERVER_NAME'] = 'localhost';
-        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest';
 
-        Yii::$app->errorHandler->exception = new HttpException(404, 'Page not found');
+        Yii::$app->errorHandler->exception = $exception;
 
         $action = new ErrorAction(new PhpViewRenderer());
 
@@ -67,22 +130,61 @@ final class ErrorActionTest extends Unit
 
         self::assertIsString(
             $response,
-            'AJAX body must be a plain string.',
+            'Body must render as a string.',
         );
         self::assertStringContainsString(
-            'Page not found',
-            $response,
-            'AJAX body must include the message.',
-        );
-        self::assertStringNotContainsString(
             '<!DOCTYPE html>',
             $response,
-            'AJAX body must bypass the layout.',
+            'Page must be wrapped in the layout.',
+        );
+        self::assertStringContainsString(
+            "Error {$status}",
+            $response,
+            'Heading must show the status code.',
+        );
+        self::assertStringContainsString(
+            Html::encode($message),
+            $response,
+            'Encoded message must be rendered.',
+        );
+        self::assertStringNotContainsString(
+            "{$name}: {$message}",
+            $response,
+            'Plain-text summary must not replace the page.',
         );
         self::assertSame(
-            404,
+            $status,
             Yii::$app->response->statusCode,
-            'Status must match the HttpException code.',
+            'Status must match the exception.',
+        );
+    }
+
+    #[DataProvider(ErrorActionProvider::class . '::errors')]
+    public function testActionErrorReturnsPlainTextForAjaxRequest(
+        Throwable|null $exception,
+        string $name,
+        string $message,
+        int $status,
+    ): void {
+        $_SERVER['REQUEST_URI'] = '/site/error';
+        $_SERVER['SERVER_NAME'] = 'localhost';
+        $_SERVER['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest';
+
+        Yii::$app->errorHandler->exception = $exception;
+
+        $action = new ErrorAction(new PhpViewRenderer());
+
+        $response = $action->run();
+
+        self::assertSame(
+            "{$name}: {$message}",
+            $response,
+            'AJAX body must be the name and message without the layout.',
+        );
+        self::assertSame(
+            $status,
+            Yii::$app->response->statusCode,
+            'Status must match the exception.',
         );
     }
 
@@ -91,7 +193,10 @@ final class ErrorActionTest extends Unit
         $_SERVER['REQUEST_URI'] = '/site/error';
         $_SERVER['SERVER_NAME'] = 'localhost';
 
-        Yii::$app->errorHandler->exception = new HttpException(404, 'Page <strong>not found</strong>');
+        Yii::$app->errorHandler->exception = new HttpException(
+            404,
+            'Page <strong>not found</strong>',
+        );
 
         $action = new ErrorAction(new PhpViewRenderer());
 
@@ -164,6 +269,11 @@ final class ErrorActionTest extends Unit
     {
         Yii::$app->errorHandler->exception = null;
         Yii::$app->response->statusCode = 200;
+
+        Yii::$container->set(
+            ViewRendererInterface::class,
+            PhpViewRenderer::class,
+        );
 
         unset($_SERVER['REQUEST_URI'], $_SERVER['SERVER_NAME'], $_SERVER['HTTP_X_REQUESTED_WITH']);
 

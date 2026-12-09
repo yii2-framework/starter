@@ -16,8 +16,11 @@ use yii\web\{Action, HttpException, NotFoundHttpException, Response};
  * Replaces {@see \yii\web\ErrorAction}, which requires a hosting controller and is therefore not standalone-compatible.
  *
  * Synthesizes a {@see NotFoundHttpException} when the error handler captured nothing, sets the HTTP status code from
- * the exception, exposes only {@see UserException} messages to the user (other throwables fall back to a generic
- * message to avoid leaking internals), and returns a plain-text body for AJAX requests.
+ * the exception, and exposes only {@see UserException} messages to the user (other throwables fall back to a generic
+ * message to avoid leaking internals).
+ *
+ * Hands every request, `AJAX` included, to the bound renderer, which decides how to answer it; the default
+ * {@see \app\usecases\shared\view\PhpViewRenderer} answers an `AJAX` request with a plain-text summary.
  */
 final class ErrorAction extends Action
 {
@@ -34,22 +37,20 @@ final class ErrorAction extends Action
     /**
      * Renders the captured exception and applies the matching `HTTP` status code.
      *
-     * @return Response|string Plain-text summary for `AJAX` requests, or the rendered error view otherwise.
+     * @return Response|string Body or `HTTP` response the bound renderer produces for the `site/error` view.
      */
     public function run(): Response|string
     {
-        $exception = Yii::$app->errorHandler->exception ?? new NotFoundHttpException(Yii::t('yii', 'Page not found.'));
+        $exception = Yii::$app->errorHandler->exception ?? new NotFoundHttpException(
+            Yii::t('yii', 'Page not found.'),
+        );
 
         Yii::$app->response->setStatusCodeByException($exception);
 
         $name = $this->resolveName($exception);
         $message = $this->resolveMessage($exception);
 
-        if (Yii::$app->request->getIsAjax()) {
-            return "{$name}: {$message}";
-        }
-
-        return $this->view->render(
+        $result = $this->view->render(
             'site/error',
             [
                 'exception' => $exception,
@@ -57,6 +58,13 @@ final class ErrorAction extends Action
                 'name' => $name,
             ],
         );
+
+        if ($result instanceof Response) {
+            // the error handler sends a returned response in place of the application one, which holds the status.
+            $result->setStatusCodeByException($exception);
+        }
+
+        return $result;
     }
 
     /**
@@ -91,6 +99,8 @@ final class ErrorAction extends Action
         $name = $exception instanceof Exception ? $exception->getName() : Yii::t('yii', 'Error');
         $code = $exception instanceof HttpException ? $exception->statusCode : $exception->getCode();
 
-        return $code !== 0 ? "{$name} (#{$code})" : $name;
+        return $code !== 0
+            ? "{$name} (#{$code})"
+            : $name;
     }
 }
