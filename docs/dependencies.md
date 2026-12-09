@@ -37,7 +37,7 @@ transitive dependency that could disappear from another package's implementation
 
 - PHP `>=8.3` is the supported floor and must remain compatible with the CI matrix.
 - Yii currently uses the `^22.0@dev` development line.
-- The scaffold plugin is required at `^0.5`, the first line with layers inside a provider.
+- The scaffold plugin is required at `^0.6`, where `scaffold remove` takes back what a layer wrote into `composer.json`.
 - `maglnet/composer-require-checker` is intentionally constrained to `~4.17.0`. This is the newest reviewed line that
   preserves the PHP 8.3 floor without adding an `ext-sodium` platform requirement. Reassess the pin when the platform
   matrix changes.

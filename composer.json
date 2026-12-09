@@ -21,7 +21,7 @@
     "require": {
         "php": ">=8.3",
         "ext-ctype": "*",
-        "php-forge/scaffold": "^0.5",
+        "php-forge/scaffold": "^0.6",
         "ui-awesome/form-model": "^0.2",
         "ui-awesome/html": "^0.6",
         "ui-awesome/html-core-component": "^0.4",
