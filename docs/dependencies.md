@@ -5,30 +5,30 @@ them for development.
 
 ## Runtime dependencies
 
-| Package group                                  | Purpose                                                                                                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ext-ctype`                                    | Character classification used when validating token timestamps.                                                                                         |
-| `yiisoft/yii2`                                 | Web and console application framework, standalone actions, Active Record, RBAC, validation, and dependency injection.                                   |
-| `yiisoft/yii2-symfonymailer`                   | Mailer implementation used by account and contact workflows.                                                                                            |
-| `yii2-extensions/debug`                        | Debug module referenced by `config/web.php` when `YII_ENV=dev`. It remains a runtime dependency so consumer installations receive the configured class. |
-| `ui-awesome/html`                              | Typed semantic HTML elements used by layouts and page templates.                                                                                        |
-| `ui-awesome/html-core-component`               | Menu, navigation, and alert components used by layout partials.                                                                                         |
-| `ui-awesome/html-field`                        | Model-bound field rendering used by forms.                                                                                                              |
-| `ui-awesome/html-interop`                      | HTML block-tag values referenced directly by model-bound field configuration.                                                                           |
-| `ui-awesome/form-model` and `ui-awesome/model` | Contracts and metadata mapping used by `YiiFormModel`.                                                                                                  |
+| Package group                                  | Purpose                                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ext-ctype`                                    | Character classification used when validating token timestamps.                                                                                                                 |
+| `php-forge/scaffold`                           | Composer plugin that applies this provider and its layers to a project and provides `vendor/bin/scaffold`. Required here so a project names neither the plugin nor its version. |
+| `yiisoft/yii2`                                 | Web and console application framework, standalone actions, Active Record, RBAC, validation, and dependency injection.                                                           |
+| `yiisoft/yii2-symfonymailer`                   | Mailer implementation used by account and contact workflows.                                                                                                                    |
+| `yii2-extensions/debug`                        | Debug module referenced by `config/web.php` when `YII_ENV=dev`. It remains a runtime dependency so consumer installations receive the configured class.                         |
+| `ui-awesome/html`                              | Typed semantic HTML elements used by layouts and page templates.                                                                                                                |
+| `ui-awesome/html-core-component`               | Menu, navigation, and alert components used by layout partials.                                                                                                                 |
+| `ui-awesome/html-field`                        | Model-bound field rendering used by forms.                                                                                                                                      |
+| `ui-awesome/html-interop`                      | HTML block-tag values referenced directly by model-bound field configuration.                                                                                                   |
+| `ui-awesome/form-model` and `ui-awesome/model` | Contracts and metadata mapping used by `YiiFormModel`.                                                                                                                          |
 
 Direct requirements are retained when the repository references their public symbols. This avoids relying on a
 transitive dependency that could disappear from another package's implementation details.
 
 ## Development dependencies
 
-| Package group                                                                  | Purpose                                                                                                                           |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Codeception core, modules, and Verify                                          | Unit and acceptance tests, Yii integration, fixtures, filesystem assertions, and fluent assertions.                               |
-| `maglnet/composer-require-checker`                                             | Detects missing direct runtime requirements.                                                                                      |
-| `php-forge/baseline` and `php-forge/coding-standard`                           | Shared repository files, ECS rules, and Rector configuration.                                                                     |
-| PHPStan core, extension installer, strict rules, and `yii2-extensions/phpstan` | Maximum-level static analysis with Yii-aware types.                                                                               |
-| `php-forge/scaffold`                                                           | Develops and validates this provider and exposes the local scaffold CLI. Consumer projects must also require the plugin directly. |
+| Package group                                                                  | Purpose                                                                                             |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Codeception core, modules, and Verify                                          | Unit and acceptance tests, Yii integration, fixtures, filesystem assertions, and fluent assertions. |
+| `maglnet/composer-require-checker`                                             | Detects missing direct runtime requirements.                                                        |
+| `php-forge/baseline` and `php-forge/coding-standard`                           | Shared repository files, ECS rules, and Rector configuration.                                       |
+| PHPStan core, extension installer, strict rules, and `yii2-extensions/phpstan` | Maximum-level static analysis with Yii-aware types.                                                 |
 
 `codeception/lib-innerbrowser` is intentionally not declared directly. The repository does not reference its API, and
 `codeception/module-yii2` already supplies it transitively for the test environment.
@@ -37,7 +37,7 @@ transitive dependency that could disappear from another package's implementation
 
 - PHP `>=8.3` is the supported floor and must remain compatible with the CI matrix.
 - Yii currently uses the `^22.0@dev` development line.
-- The scaffold plugin uses the `^0.3` manifest and file-mode contract.
+- The scaffold plugin is required at `^0.5`, the first line with layers inside a provider.
 - `maglnet/composer-require-checker` is intentionally constrained to `~4.17.0`. This is the newest reviewed line that
   preserves the PHP 8.3 floor without adding an `ext-sodium` platform requirement. Reassess the pin when the platform
   matrix changes.

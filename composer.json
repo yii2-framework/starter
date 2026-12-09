@@ -21,6 +21,7 @@
     "require": {
         "php": ">=8.3",
         "ext-ctype": "*",
+        "php-forge/scaffold": "^0.5",
         "ui-awesome/form-model": "^0.2",
         "ui-awesome/html": "^0.6",
         "ui-awesome/html-core-component": "^0.4",
@@ -40,7 +41,6 @@
         "maglnet/composer-require-checker": "~4.17.0",
         "php-forge/baseline": "^0.1@dev",
         "php-forge/coding-standard": "^0.3@dev",
-        "php-forge/scaffold": "^0.5",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-strict-rules": "^2.0.3",

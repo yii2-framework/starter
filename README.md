@@ -51,7 +51,7 @@ ownership commands.
 - PHP ctype support, supplied by the extension or a Composer-compatible polyfill.
 - Composer `^2.10`.
 - Yii `^22.0@dev`.
-- Scaffold plugin `^0.4` in the consumer project.
+- The scaffold plugin `^0.5`, which this package requires; the project only allows it to run.
 
 ## Quick start
 
@@ -65,8 +65,7 @@ Create an empty project directory with this `composer.json`:
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "yii2-framework/starter": "^0.1@dev",
-        "php-forge/scaffold": "^0.4"
+        "yii2-framework/starter": "^0.1@dev"
     },
     "autoload": {
         "psr-4": {

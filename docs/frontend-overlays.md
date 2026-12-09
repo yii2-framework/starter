@@ -100,7 +100,6 @@ overlapping destinations:
 {
     "require": {
         "yii2-framework/starter": "^0.1@dev",
-        "php-forge/scaffold": "^0.4",
         "vendor/application-presentation": "^1.0"
     },
     "extra": {

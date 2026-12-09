@@ -27,8 +27,7 @@ Create an empty directory and add this root package manifest:
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "yii2-framework/starter": "^0.1@dev",
-        "php-forge/scaffold": "^0.4"
+        "yii2-framework/starter": "^0.1@dev"
     },
     "autoload": {
         "psr-4": {
@@ -79,14 +78,14 @@ Create an empty directory and add this root package manifest:
 
 Important entries:
 
-| Entry                                   | Reason                                                                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `minimum-stability` and `prefer-stable` | The application and Yii constraints currently resolve development branches while preferring stable transitive packages.                    |
-| `autoload.psr-4.app\\`                  | Loads the scaffolded classes from the root `src/` directory instead of the provider copy under `vendor/`.                                  |
-| `php-forge/scaffold`                    | Installs the Composer plugin that applies and tracks provider files. It is a runtime requirement so `--no-dev` installs retain the plugin. |
-| `extra.scaffold.allowed-packages`       | Explicitly authorizes this provider to write into the project root.                                                                        |
-| `allow-plugins`                         | Explicitly authorizes the scaffold and Yii Composer plugins.                                                                               |
-| Yii installer callbacks                 | Set initial permissions and generate a non-empty cookie validation key.                                                                    |
+| Entry                                    | Reason                                                                                                                           |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `minimum-stability` and `prefer-stable`  | The application and Yii constraints currently resolve development branches while preferring stable transitive packages.          |
+| `autoload.psr-4.app\\`                   | Loads the scaffolded classes from the root `src/` directory instead of the provider copy under `vendor/`.                        |
+| `allow-plugins` for `php-forge/scaffold` | The starter requires the scaffold plugin, so the project does not name it or its version; the project only authorizes it to run. |
+| `extra.scaffold.allowed-packages`        | Explicitly authorizes this provider to write into the project root.                                                              |
+| `allow-plugins`                          | Explicitly authorizes the scaffold and Yii Composer plugins.                                                                     |
+| Yii installer callbacks                  | Set initial permissions and generate a non-empty cookie validation key.                                                          |
 
 ## 2. Install dependencies and apply the scaffold
 
