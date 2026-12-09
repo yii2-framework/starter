@@ -135,6 +135,24 @@ vendor/bin/scaffold add vendor/application-presentation --yes    # applies it an
 this provider, and the files only the layer shipped stay on disk as orphans until `vendor/bin/scaffold prune --force`.
 The [view contract](frontend-overlays.md#view-contract) lists the paths a layer overrides.
 
+## Layer packages
+
+`layers.json`, in the root of this package, lists the packages that offer layers for it, in the order a tool should
+offer them:
+
+```json
+{
+    "packages": ["yii2-framework/starter-frontend", "yii2-framework/starter-runtime"]
+}
+```
+
+- It holds package names only. A tool such as [`yii2-framework/installer`][installer] requires each one without a
+  version, so Composer picks the newest release that is compatible with the installed starter; each package declares
+  that compatibility in its own `require`.
+- The layers of a package, their summaries, the tools they need and the recommended one are declared in that package's
+  `scaffold.json`, not here.
+- Scaffold does not read this file, and a project that adds a layer by hand does not need it.
+
 ## Uninstalling
 
 Remove the provider from `require` and `extra.scaffold.allowed-packages`, then run `composer update`. Review the
@@ -149,5 +167,6 @@ remaining application files manually; removing the package does not imply that c
 - [Testing and quality](testing.md)
 
 [console]: https://github.com/php-forge/scaffold/blob/main/docs/console.md
+[installer]: https://github.com/yii2-framework/installer
 [modes]: https://github.com/php-forge/scaffold/blob/main/docs/modes.md
 [scaffold]: https://github.com/php-forge/scaffold

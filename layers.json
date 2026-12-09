@@ -1,0 +1,6 @@
+{
+    "packages": [
+        "yii2-framework/starter-frontend",
+        "yii2-framework/starter-runtime"
+    ]
+}
