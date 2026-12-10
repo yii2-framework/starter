@@ -38,7 +38,10 @@
 /.github                        export-ignore
 /.gitignore                     export-ignore
 /.phpunit.cache                 export-ignore
+/.prettierignore                export-ignore
+/.prettierrc.json               export-ignore
 /.styleci.yml                   export-ignore
+/.stylelintignore               export-ignore
 /.vscode                        export-ignore
 /artifacts                      export-ignore
 /code_coverage                  export-ignore
@@ -52,6 +55,7 @@
 /phpstan*.neon*                 export-ignore
 /phpunit.xml.dist               export-ignore
 /rector.php                     export-ignore
+/scaffold-lock.json             export-ignore
 /tests                          export-ignore
 /vendor                         export-ignore
 
