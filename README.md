@@ -51,7 +51,7 @@ ownership commands.
 - PHP ctype support, supplied by the extension or a Composer-compatible polyfill.
 - Composer `^2.10`.
 - Yii `^22.0@dev`.
-- The scaffold plugin `^0.7`, which this package requires; the project only allows it to run.
+- The scaffold plugin `^0.7.1`, which this package requires; the project only allows it to run.
 
 ## Quick start
 
