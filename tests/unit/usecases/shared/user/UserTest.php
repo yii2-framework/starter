@@ -44,7 +44,7 @@ final class UserTest extends Unit
         );
         self::assertSame(
             'admin',
-            $user?->username,
+            $user->username,
             "User with ID '1' has username 'admin'.",
         );
         self::assertNull(
@@ -77,7 +77,7 @@ final class UserTest extends Unit
         );
         self::assertSame(
             'okirlin',
-            $foundUser?->username,
+            $foundUser->username,
             "Password reset token resolves to user 'okirlin'.",
         );
         self::assertNull(
@@ -120,7 +120,7 @@ final class UserTest extends Unit
         );
         self::assertSame(
             'test.test',
-            $foundUser?->username,
+            $foundUser->username,
             "Verification token resolves to user 'test.test'.",
         );
         self::assertNull(

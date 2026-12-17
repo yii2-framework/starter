@@ -33,7 +33,7 @@
         "yiisoft/yii2-symfonymailer": "^4.0|^22.0@dev"
     },
     "require-dev": {
-        "codeception/codeception": "^5.3",
+        "codeception/codeception": "^5.4",
         "codeception/module-asserts": "^3.3",
         "codeception/module-filesystem": "^3.0",
         "codeception/module-yii2": "^2.0",
