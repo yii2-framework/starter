@@ -21,7 +21,7 @@
     "require": {
         "php": ">=8.3",
         "ext-ctype": "*",
-        "php-forge/scaffold": "^0.6",
+        "php-forge/scaffold": "^0.7",
         "ui-awesome/form-model": "^0.2",
         "ui-awesome/html": "^0.6",
         "ui-awesome/html-core-component": "^0.4",
@@ -33,7 +33,7 @@
         "yiisoft/yii2-symfonymailer": "^4.0|^22.0@dev"
     },
     "require-dev": {
-        "codeception/codeception": "^5.3",
+        "codeception/codeception": "^5.4",
         "codeception/module-asserts": "^3.3",
         "codeception/module-filesystem": "^3.0",
         "codeception/module-yii2": "^2.0",
