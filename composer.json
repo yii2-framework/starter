@@ -21,16 +21,16 @@
     "require": {
         "php": ">=8.3",
         "ext-ctype": "*",
-        "php-forge/scaffold": "^0.7.1",
-        "ui-awesome/form-model": "^0.2",
+        "php-forge/scaffold": "^0.7.2",
+        "ui-awesome/form-model": "^0.2.3",
         "ui-awesome/html": "^0.6",
-        "ui-awesome/html-core-component": "^0.4",
+        "ui-awesome/html-core-component": "^0.4.1",
         "ui-awesome/html-field": "^0.1",
-        "ui-awesome/html-interop": "^0.4",
-        "ui-awesome/model": "^0.2",
-        "yii2-extensions/debug": "^0.2",
+        "ui-awesome/html-interop": "^0.4.2",
+        "ui-awesome/model": "^0.2.3",
+        "yii2-extensions/debug": "^0.2.4",
         "yiisoft/yii2": "^22.0@dev",
-        "yiisoft/yii2-symfonymailer": "^4.0|^22.0@dev"
+        "yiisoft/yii2-symfonymailer": "^5.0|^22.0@dev"
     },
     "require-dev": {
         "codeception/codeception": "^5.4",
@@ -39,12 +39,11 @@
         "codeception/module-yii2": "^2.0",
         "codeception/verify": "^3.4",
         "maglnet/composer-require-checker": "~4.17.0",
-        "php-forge/baseline": "^0.1@dev",
-        "php-forge/coding-standard": "^0.3@dev",
+        "php-forge/baseline": "^0.1.7",
+        "php-forge/coding-standard": "^0.3.5",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-strict-rules": "^2.0.3",
-        "yii2-extensions/phpstan": "^0.6"
+        "yii2-extensions/phpstan": "^0.6.1"
     },
     "autoload": {
         "psr-4": {
@@ -58,7 +57,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         },
         "scaffold": {
             "allowed-packages": [

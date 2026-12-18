@@ -10,6 +10,9 @@ code_coverage
 # codeception (if present)
 c3.php
 
+# Local AI agent, editor, and GitHub CLI config (if present)
+.config/gh
+
 # composer
 composer.lock
 
@@ -39,6 +42,7 @@ nbproject
 
 # node_modules (if present)
 node_modules
+package-lock.json
 
 # phpstorm project (if present)
 .idea

@@ -27,7 +27,7 @@ Create an empty directory and add this root package manifest:
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "yii2-framework/starter": "^0.1@dev"
+        "yii2-framework/starter": "^0.1"
     },
     "autoload": {
         "psr-4": {

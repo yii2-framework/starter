@@ -106,7 +106,7 @@ overlapping destinations:
 ```json
 {
     "require": {
-        "yii2-framework/starter": "^0.1@dev",
+        "yii2-framework/starter": "^0.1",
         "vendor/application-presentation": "^1.0"
     },
     "extra": {

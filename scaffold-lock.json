@@ -5,7 +5,7 @@
             "path": "vendor/php-forge/baseline"
         },
         "php-forge/coding-standard": {
-            "version": "0.3.4",
+            "version": "0.3.5",
             "path": "vendor/php-forge/coding-standard"
         }
     },
@@ -52,7 +52,7 @@
             "stub-hash": "sha256:5d41c7471e15fea1b307a39791436179c5db6ae7c7daf00042d21750117bead4"
         },
         ".gitignore": {
-            "hash": "sha256:7d7753b2cc6184d74fb22f78c6b351b6c9c9dc04bcabe5481a0ed64b06858597",
+            "hash": "sha256:5acda792e5f738964deb2d32edc297cbd7636555ff2b545ed858436bbda650db",
             "provider": "php-forge/baseline",
             "source": "metadata/.gitignore",
             "mode": "append",
