@@ -30,5 +30,8 @@ return [
         // recommended with WAL and applies to this connection only.
         $db->pdo->exec('PRAGMA journal_mode = WAL');
         $db->pdo->exec('PRAGMA synchronous = NORMAL');
+
+        // SQLite ignores foreign keys unless each connection turns them on.
+        $db->pdo->exec('PRAGMA foreign_keys = ON');
     },
 ];

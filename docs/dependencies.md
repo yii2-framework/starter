@@ -64,10 +64,10 @@ Interpret the results separately:
 - `audit` reports known advisories and abandoned packages for the resolved dependency graph.
 - `outdated --direct` identifies available releases but does not establish compatibility.
 - `licenses` exposes the full transitive license set for legal review.
-- `check-dependencies` finds symbols used without a corresponding direct runtime declaration. Its configuration also
-  scans production configuration, entry points, RBAC files, mail templates, page templates, and the console entry point
-  because those files are outside the root PSR-4 source tree. Provider-only test configuration remains covered by
-  PHPStan and the test suite.
+- `check-dependencies` finds symbols used without a corresponding direct runtime declaration. Its configuration scans
+  `src/`, production configuration, entry points, RBAC files, mail templates, page templates, and the console entry
+  point, because the package has no `autoload` section for the tool to read. Provider-only test configuration remains
+  covered by PHPStan and the test suite.
 
 ## Lock-file policy
 

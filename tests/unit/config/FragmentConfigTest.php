@@ -11,8 +11,9 @@ use InvalidArgumentException;
 use yii\mail\MailerInterface;
 
 /**
- * Unit tests for the extension points of `config/web.php`: the files under `config/bootstrap/`, `config/container/` and
- * `config/modules/` that a layer ships join the configuration, so no layer has to replace the file itself.
+ * Unit tests for the extension points of `config/web.php`: the files under `config/bootstrap/`, `config/components/`,
+ * `config/container/` and `config/modules/` that a layer ships join the configuration, so no layer has to replace the
+ * file itself.
  */
 final class FragmentConfigTest extends Unit
 {
@@ -20,13 +21,68 @@ final class FragmentConfigTest extends Unit
 
     public function testBootstrapFragmentsAreAppendedInFileNameOrderAfterTheComponentsOfTheConfiguration(): void
     {
-        $this->writeConfig('bootstrap/b.php', "<?php\n\nreturn ['app\\\\B', 'log'];\n");
-        $this->writeConfig('bootstrap/a.php', "<?php\n\nreturn ['first' => 'app\\\\A'];\n");
+        $this->writeConfig(
+            'bootstrap/b.php',
+            "<?php\n\nreturn ['app\\\\B', 'log'];\n",
+        );
+        $this->writeConfig(
+            'bootstrap/a.php',
+            "<?php\n\nreturn ['first' => 'app\\\\A'];\n",
+        );
 
         self::assertSame(
-            ['log', 'app\\A', 'app\\B', 'log'],
+            [
+                'log',
+                'app\\A',
+                'app\\B',
+                'log',
+            ],
             $this->loadConfig('web.php')['bootstrap'] ?? null,
             'Every item of a fragment should follow the ones of the file, whatever its key, and none should be dropped.',
+        );
+    }
+
+    public function testComponentFragmentsAreMergedInFileNameOrderOverTheConfiguration(): void
+    {
+        $this->writeConfig(
+            'components/b.php',
+            <<<'PHP'
+            <?php
+
+            return ['user' => ['loginUrl' => ['/b/login']], 'queue' => ['class' => 'app\Queue']];
+            PHP,
+        );
+        $this->writeConfig(
+            'components/a.php',
+            <<<'PHP'
+            <?php
+
+            return ['user' => ['identityClass' => 'app\Identity', 'loginUrl' => ['/a/login']]];
+            PHP,
+        );
+
+        $components = $this->loadConfig('web.php')['components'] ?? null;
+
+        self::assertIsArray(
+            $components,
+            'The configuration should keep its components section.',
+        );
+        self::assertSame(
+            [
+                [
+                    'enableAutoLogin' => true,
+                    'identityClass' => 'app\Identity',
+                    'loginUrl' => ['/b/login'],
+                ],
+                ['class' => 'app\Queue'],
+                ['errorAction' => 'site/error'],
+            ],
+            [
+                $components['user'] ?? null,
+                $components['queue'] ?? null,
+                $components['errorHandler'] ?? null,
+            ],
+            'Fragments should change and add entries, the later file name winning, and keep the others.',
         );
     }
 
@@ -122,7 +178,9 @@ final class FragmentConfigTest extends Unit
         $this->writeConfig('modules/broken.php', "<?php\n\nreturn 'api';\n");
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("/modules/broken.php' file must return an array.");
+        $this->expectExceptionMessage(
+            "/modules/broken.php' file must return an array.",
+        );
 
         $this->loadConfig('web.php');
     }

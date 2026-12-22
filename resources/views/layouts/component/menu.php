@@ -19,7 +19,7 @@ $items = array_map(
 );
 $logoutForm = Navigation::canLogout($user)
     ? Form::tag()
-        ->action(Url::to(['/user/logout']))
+        ->action(Url::to([Navigation::accountRoutes()->logout]))
         ->method(Method::POST)
         ->html(
             InputHidden::tag()

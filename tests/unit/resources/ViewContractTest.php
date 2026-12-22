@@ -13,8 +13,6 @@ use SplFileInfo;
 /**
  * Unit tests for the view contract: the names a presentation layer overrides by path. A rename, an added file or a
  * removed one is a change every layer has to follow, so it has to be made here on purpose.
- *
- * @since 0.1
  */
 final class ViewContractTest extends Unit
 {

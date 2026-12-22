@@ -11,7 +11,7 @@ use yii\db\Connection;
 
 /**
  * Unit tests for the `config/db.php` connection: the busy timeout and the write-ahead log that let several processes
- * share one SQLite file.
+ * share one SQLite file, and the foreign keys SQLite leaves off.
  */
 final class DbConfigTest extends Unit
 {
@@ -23,6 +23,24 @@ final class DbConfigTest extends Unit
      * Absolute path of the temporary database file of the test.
      */
     private string $file = '';
+
+    public function testConnectionEnforcesForeignKeysAfterEveryOpen(): void
+    {
+        $db = $this->db = $this->connection("sqlite:{$this->file}");
+
+        $db->open();
+
+        $first = (int) $db->createCommand('PRAGMA foreign_keys')->queryScalar();
+
+        $db->close();
+        $db->open();
+
+        self::assertSame(
+            [1, 1],
+            [$first, (int) $db->createCommand('PRAGMA foreign_keys')->queryScalar()],
+            'Foreign keys should be on for the first connection and for a reopened one.',
+        );
+    }
 
     public function testConnectionWaitsForLocksAndUsesTheWriteAheadLog(): void
     {
@@ -84,9 +102,9 @@ final class DbConfigTest extends Unit
         $handler(new Event(['sender' => $sqlite]));
 
         self::assertSame(
-            2,
+            3,
             $pdo->statements,
-            'Both statements should run on an open SQLite connection.',
+            'Every statement should run on an open SQLite connection.',
         );
     }
 

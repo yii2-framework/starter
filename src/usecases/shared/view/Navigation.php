@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\usecases\shared\view;
 
+use Yii;
 use yii\web\User;
 
 /**
@@ -15,8 +16,17 @@ use yii\web\User;
 final class Navigation
 {
     /**
+     * Returns the account routes of the application: the ones of the starter, or the ones a layer declares in the
+     * container for {@see AccountRoutes}.
+     */
+    public static function accountRoutes(): AccountRoutes
+    {
+        return Yii::$container->get(AccountRoutes::class);
+    }
+
+    /**
      * Returns whether the visitor is signed in and the layout has to offer the logout form, which posts to
-     * `/user/logout`.
+     * {@see AccountRoutes::$logout}.
      *
      * @param User $user User component of the current request.
      *
@@ -37,20 +47,37 @@ final class Navigation
      */
     public static function items(User $user): array
     {
+        $routes = self::accountRoutes();
+
         $items = [
-            ['label' => 'About', 'route' => '/site/about'],
-            ['label' => 'Contact', 'route' => '/site/contact'],
+            [
+                'label' => 'About',
+                'route' => '/site/about',
+            ],
+            [
+                'label' => 'Contact',
+                'route' => '/site/contact',
+            ],
         ];
 
         if ($user->isGuest) {
-            $items[] = ['label' => 'Sign up', 'route' => '/user/signup'];
-            $items[] = ['label' => 'Login', 'route' => '/user/login'];
+            $items[] = [
+                'label' => 'Sign up',
+                'route' => $routes->signup,
+            ];
+            $items[] = [
+                'label' => 'Login',
+                'route' => $routes->login,
+            ];
 
             return $items;
         }
 
         if ($user->can('viewUsers')) {
-            $items[] = ['label' => 'Users', 'route' => '/user/index'];
+            $items[] = [
+                'label' => 'Users',
+                'route' => $routes->index,
+            ];
         }
 
         return $items;

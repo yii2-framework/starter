@@ -43,15 +43,11 @@
         "php-forge/coding-standard": "^0.3.5",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan-strict-rules": "^2.0.3",
-        "yii2-extensions/phpstan": "^0.6.1"
-    },
-    "autoload": {
-        "psr-4": {
-            "app\\": "src"
-        }
+        "yii2-extensions/phpstan": "^0.7"
     },
     "autoload-dev": {
         "psr-4": {
+            "app\\": "src",
             "app\\tests\\": "tests"
         }
     },

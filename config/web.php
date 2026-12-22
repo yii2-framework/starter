@@ -115,10 +115,11 @@ if (YII_ENV === 'dev') {
 }
 
 // extension points: a layer adds a file instead of editing this one. Every `config/bootstrap/*.php`,
-// `config/container/*.php` and `config/modules/*.php` returns an array that joins, in file name order, the section with
-// the same name: the items of `bootstrap` are appended, the other two are merged key by key.
+// `config/components/*.php`, `config/container/*.php` and `config/modules/*.php` returns an array that joins, in file
+// name order, the section with the same name: the items of `bootstrap` are appended, the others are merged key by key.
 $sections = [
     'bootstrap',
+    'components',
     'container',
     'modules',
 ];
