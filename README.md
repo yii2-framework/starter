@@ -55,7 +55,17 @@ ownership commands.
 
 ## Quick start
 
-Create an empty project directory with this `composer.json`:
+The [installer](https://github.com/yii2-framework/installer) creates a project from this package with one command and
+offers the layers of [`yii2-framework/starter-frontend`](https://github.com/yii2-framework/starter-frontend) and
+[`yii2-framework/starter-runtime`](https://github.com/yii2-framework/starter-runtime). On Linux x86-64 its binary
+contains PHP and Composer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/yii2-framework/installer/main/install.sh | sh
+yii-installer new my-app
+```
+
+To write the project by hand instead, create an empty project directory with this `composer.json`:
 
 ```json
 {

@@ -23,6 +23,7 @@
         "public/*.php",
         "rbac/*.php",
         "resources/**/*.php",
+        "src/**/*.php",
         "yii"
     ]
 }

@@ -12,7 +12,7 @@ return [
     'class' => \yii\db\Connection::class,
     'dsn' => 'sqlite:' . dirname(__DIR__) . '/runtime/db.sqlite',
     'attributes' => [PDO::ATTR_TIMEOUT => 10],
-    'on afterOpen' => static function (\yii\base\Event $event): void { /* WAL for SQLite */ },
+    'on afterOpen' => static function (\yii\base\Event $event): void { /* WAL and foreign keys for SQLite */ },
 ];
 ```
 
@@ -24,13 +24,15 @@ worker runtimes:
 - The `afterOpen` handler switches the database to write-ahead logging (`PRAGMA journal_mode = WAL`) with
   `PRAGMA synchronous = NORMAL`, so readers continue while one process writes. The mode is stored in the database file,
   and SQLite creates `db.sqlite-wal` and `db.sqlite-shm` next to it, so `runtime/` must be writable.
+- The same handler runs `PRAGMA foreign_keys = ON`: SQLite does not enforce foreign keys unless each connection asks for
+  it.
 - The handler runs only for the `sqlite` driver; with another DSN it does nothing and can be removed.
 
 Configure the `dsn`, credentials, and driver options required by the target database. Both the web and console
 applications use this file, so migrations and web requests share the same connection.
 
-`config/db.php` uses scaffold `preserve` mode: an existing project keeps its own file, so copy these two settings by
-hand to get them.
+`config/db.php` uses scaffold `preserve` mode: an existing project keeps its own file, so copy these settings by hand to
+get them.
 
 The provider-only `config/test_db.php` uses a separate SQLite database at `tests/support/data/test.sqlite`.
 
@@ -111,31 +113,70 @@ configuration references its module class.
 
 `config/web.php` is extended with files, not edited. Each file returns an array:
 
-| Directory           | Joins                   | Example                                                |
-| ------------------- | ----------------------- | ------------------------------------------------------ |
-| `config/bootstrap/` | the `bootstrap` list    | `[Bootstrap::class]`                                   |
-| `config/container/` | the `container` section | `['definitions' => [Interface::class => Impl::class]]` |
-| `config/modules/`   | the `modules` section   | `['api' => ['class' => Module::class]]`                |
+| Directory            | Joins                    | Example                                                |
+| -------------------- | ------------------------ | ------------------------------------------------------ |
+| `config/bootstrap/`  | the `bootstrap` list     | `[Bootstrap::class]`                                   |
+| `config/components/` | the `components` section | `['user' => ['identityClass' => Identity::class]]`     |
+| `config/container/`  | the `container` section  | `['definitions' => [Interface::class => Impl::class]]` |
+| `config/modules/`    | the `modules` section    | `['api' => ['class' => Module::class]]`                |
 
 - The items of a `config/bootstrap/` file are appended to the list, after the ones `config/web.php` declares: a class
   that implements `yii\base\BootstrapInterface`, a component ID or a module ID.
-- The files of a directory are read in file name order. `container` and `modules` are merged key by key: a later file
-  changes one key of a definition and keeps the others.
+- The files of a directory are read in file name order. `components`, `container` and `modules` are merged key by key: a
+  later file changes one key of a definition and keeps the others.
 - A file that does not return an array stops the application with an `InvalidArgumentException` that names it.
 - The directories are optional, and the starter ships none. A scaffold layer adds its own file there, for example a
   worker runtime that binds the PSR-17 factories in `config/container/psr.php`, so no layer ships a second
   `config/web.php`.
 - `config/modules/debug.php` changes the debug module, its class included, only when `YII_ENV=dev`; in any other
   environment the `debug` module is removed whatever a file declares.
+- These directories apply to the web application only; the console application has [its own](#console-extension-points).
+
+The account links of the navigation are the properties of `app\usecases\shared\view\AccountRoutes`: `index`, `login`,
+`logout` and `signup`. A file in `config/container/` points them at another module:
+
+```php
+use app\usecases\shared\view\AccountRoutes;
+
+return [
+    'definitions' => [
+        AccountRoutes::class => ['login' => '/account/login', 'signup' => '/account/register'],
+    ],
+];
+```
+
+`user.loginUrl`, the page a guest is redirected to, is a component setting: change it in `config/components/`.
 
 ## Console application
 
 `config/console.php` provides:
 
-- `app\commands` as the controller namespace.
+- `app\commands` as the controller namespace, and `src/commands/` as the directory whose commands `./yii` lists.
 - `app\migrations` as the migration namespace.
 - the same database, cache, RBAC, and parameter configuration used by the application.
 - `./yii serve` with `public/` as its document root.
+
+### Console extension points
+
+`config/console.php` is extended in the same way, from directories of its own. Each file returns an array that is merged
+key by key, in file name order:
+
+| Directory                       | Joins                       | Example                                        |
+| ------------------------------- | --------------------------- | ---------------------------------------------- |
+| `config/console/aliases/`       | the `aliases` section       | `['@reports' => '/srv/reports']`               |
+| `config/console/components/`    | the `components` section    | `['mailer' => ['class' => Mailer::class]]`     |
+| `config/console/controllerMap/` | the `controllerMap` section | `['report' => ['class' => Controller::class]]` |
+
+A file that adds a migration namespace to `./yii migrate` uses the namespace as the key too. Items without a key would
+take the place of `app\migrations`, and of the namespaces of other files:
+
+```php
+return [
+    'migrate' => [
+        'migrationNamespaces' => ['vendor\package\migrations' => 'vendor\package\migrations'],
+    ],
+];
+```
 
 ## Test application
 

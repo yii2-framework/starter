@@ -10,8 +10,6 @@ use yii\web\Session;
 
 /**
  * Unit tests for the session component of `config/web.php`: PHP rejects a session ID the server did not issue.
- *
- * @since 0.1
  */
 final class SessionConfigTest extends Unit
 {

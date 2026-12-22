@@ -36,6 +36,9 @@ The root `scaffold.json` declares the complete public file set:
 Only declared, non-excluded paths are copied. Provider test configuration and its test web entry point remain in this
 repository alongside metadata, development configuration, documentation, and tests.
 
+The classes under `src/` are copied, not autoloaded from `vendor/`: the `autoload` section of the consumer project maps
+`app\` to its own `src/`, so a class deleted from the project no longer exists for it.
+
 ## File modes
 
 This provider uses two modes:
@@ -142,7 +145,11 @@ offer them:
 
 ```json
 {
-    "packages": ["yii2-framework/starter-frontend", "yii2-framework/starter-runtime"]
+    "packages": [
+        "yii2-framework/starter-frontend",
+        "yii2-framework/starter-runtime",
+        "yii2-framework/starter-extensions"
+    ]
 }
 ```
 

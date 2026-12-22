@@ -10,8 +10,6 @@ use Codeception\Test\Unit;
 
 /**
  * Unit tests for {@see FlashMessages} collecting the messages a layout has to show.
- *
- * @since 0.1
  */
 final class FlashMessagesTest extends Unit
 {

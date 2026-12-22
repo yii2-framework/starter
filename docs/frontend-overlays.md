@@ -61,8 +61,10 @@ The two components only draw. What they show is decided in `src/`, so a layer th
 and rules without copying them:
 
 - `app\usecases\shared\view\Navigation::items($user)` returns the label and route of every entry the visitor may follow,
-  and `Navigation::canLogout($user)` whether to offer the logout form, which posts to `/user/logout` with the CSRF
-  token.
+  and `Navigation::canLogout($user)` whether to offer the logout form, which posts to
+  `Navigation::accountRoutes()->logout` with the CSRF token.
+- `Navigation::accountRoutes()` returns the `index`, `login`, `logout` and `signup` routes. Read them from there instead
+  of writing `/user/login`: a layer can [point them at another module](configuration.md#extension-points).
 - `app\usecases\shared\view\FlashMessages::collect($session)` returns the pending messages grouped as `success`, `error`
   and `errors` (the validation messages of a form).
 

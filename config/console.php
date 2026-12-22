@@ -51,7 +51,33 @@ $config = [
         ],
     ],
     'controllerNamespace' => 'app\\commands',
+    // `./yii help` lists the files of this directory; without it Yii looks in `commands/` of the project root.
+    'controllerPath' => dirname(__DIR__) . '/src/commands',
     'params' => $params,
 ];
+
+// extension points: every `config/console/<section>/*.php` returns an array that is merged key by key, in file name
+// order. The fragments of `config/web.php` do not apply here.
+$sections = [
+    'aliases',
+    'components',
+    'controllerMap',
+];
+
+foreach ($sections as $section) {
+    $files = glob(__DIR__ . "/console/{$section}/*.php");
+
+    foreach ($files === false ? [] : $files as $file) {
+        $fragment = require $file;
+
+        if (!is_array($fragment)) {
+            throw new \InvalidArgumentException(
+                "The '{$file}' file must return an array.",
+            );
+        }
+
+        $config[$section] = array_replace_recursive($config[$section], $fragment);
+    }
+}
 
 return $config;

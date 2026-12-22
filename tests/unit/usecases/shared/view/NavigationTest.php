@@ -5,17 +5,49 @@ declare(strict_types=1);
 namespace app\tests\unit\usecases\shared\view;
 
 use app\usecases\shared\user\User as Identity;
-use app\usecases\shared\view\Navigation;
+use app\usecases\shared\view\{AccountRoutes, Navigation, PhpViewRenderer};
 use Codeception\Test\Unit;
+use Yii;
 use yii\web\User;
 
 /**
  * Unit tests for {@see Navigation} choosing the entries of the main navigation for a visitor.
- *
- * @since 0.1
  */
 final class NavigationTest extends Unit
 {
+    public function testAccountEntriesFollowTheRoutesDeclaredInTheContainer(): void
+    {
+        $this->declareRoutes();
+
+        self::assertSame(
+            [
+                [
+                    'label' => 'About',
+                    'route' => '/site/about',
+                ],
+                [
+                    'label' => 'Contact',
+                    'route' => '/site/contact',
+                ],
+                [
+                    'label' => 'Sign up',
+                    'route' => '/account/register',
+                ],
+                [
+                    'label' => 'Login',
+                    'route' => '/account/login',
+                ],
+            ],
+            Navigation::items($this->user(guest: true, permissions: [])),
+            'The entries of a guest should link to the declared routes.',
+        );
+        self::assertContains(
+            ['label' => 'Users', 'route' => '/account/admin'],
+            Navigation::items($this->user(guest: false, permissions: ['viewUsers'])),
+            'The users entry should link to the declared route.',
+        );
+    }
+
     public function testGuestSeesThePublicEntriesAndTheAccountEntries(): void
     {
         $user = $this->user(guest: true, permissions: ['viewUsers']);
@@ -23,15 +55,46 @@ final class NavigationTest extends Unit
         self::assertSame(
             [
                 [
-                    ['label' => 'About', 'route' => '/site/about'],
-                    ['label' => 'Contact', 'route' => '/site/contact'],
-                    ['label' => 'Sign up', 'route' => '/user/signup'],
-                    ['label' => 'Login', 'route' => '/user/login'],
+                    [
+                        'label' => 'About',
+                        'route' => '/site/about',
+                    ],
+                    [
+                        'label' => 'Contact',
+                        'route' => '/site/contact',
+                    ],
+                    [
+                        'label' => 'Sign up',
+                        'route' => '/user/signup',
+                    ],
+                    [
+                        'label' => 'Login',
+                        'route' => '/user/login',
+                    ],
                 ],
                 false,
             ],
-            [Navigation::items($user), Navigation::canLogout($user)],
+            [
+                Navigation::items($user),
+                Navigation::canLogout($user),
+            ],
             'A guest should see the public and the account entries, and no logout.',
+        );
+    }
+
+    public function testMenuPostsTheLogoutFormToTheDeclaredRoute(): void
+    {
+        $this->declareRoutes();
+
+        $_SERVER['REQUEST_URI'] = '/site/home';
+        $_SERVER['SERVER_NAME'] = 'localhost';
+
+        Yii::$app->user->setIdentity(new Identity(['id' => 1]));
+
+        self::assertStringContainsString(
+            'action="/account/logout"',
+            (new PhpViewRenderer())->render('site/home', []),
+            'The logout form should post to the declared route.',
         );
     }
 
@@ -41,8 +104,14 @@ final class NavigationTest extends Unit
         $admin = $this->user(guest: false, permissions: ['viewUsers']);
 
         $public = [
-            ['label' => 'About', 'route' => '/site/about'],
-            ['label' => 'Contact', 'route' => '/site/contact'],
+            [
+                'label' => 'About',
+                'route' => '/site/about',
+            ],
+            [
+                'label' => 'Contact',
+                'route' => '/site/contact',
+            ],
         ];
 
         self::assertSame(
@@ -59,6 +128,28 @@ final class NavigationTest extends Unit
                 Navigation::canLogout($admin),
             ],
             "Only a signed-in visitor with 'viewUsers' should see the users entry; both should get the logout.",
+        );
+    }
+
+    protected function _after(): void
+    {
+        Yii::$container->clear(AccountRoutes::class);
+    }
+
+    /**
+     * Declares the account routes the way a `config/container/` file does.
+     */
+    private function declareRoutes(): void
+    {
+        Yii::$container->setDefinitions(
+            [
+                AccountRoutes::class => [
+                    'index' => '/account/admin',
+                    'login' => '/account/login',
+                    'logout' => '/account/logout',
+                    'signup' => '/account/register',
+                ],
+            ],
         );
     }
 

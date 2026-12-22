@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace app\tests\support;
 
+use yii\helpers\FileHelper;
+
 /**
  * Loads the configuration files of the application from a temporary copy that sits next to parameters with a cookie
  * key: `config/web.php` requires the key, and `config/params.php` of this repository leaves it empty for the Yii
@@ -61,27 +63,7 @@ trait ConfigCopy
      */
     private function removeConfig(): void
     {
-        foreach (['bootstrap', 'container', 'modules'] as $directory) {
-            $files = glob("{$this->configDirectory}/{$directory}/*.php");
-
-            foreach ($files === false ? [] : $files as $file) {
-                unlink($file);
-            }
-
-            if (is_dir("{$this->configDirectory}/{$directory}")) {
-                rmdir("{$this->configDirectory}/{$directory}");
-            }
-        }
-
-        foreach (['console.php', 'db.php', 'params.php', 'web.php'] as $file) {
-            if (is_file("{$this->configDirectory}/{$file}")) {
-                unlink("{$this->configDirectory}/{$file}");
-            }
-        }
-
-        if (is_dir($this->configDirectory)) {
-            rmdir($this->configDirectory);
-        }
+        FileHelper::removeDirectory($this->configDirectory);
     }
 
     /**
@@ -93,7 +75,7 @@ trait ConfigCopy
         $directory = dirname("{$this->configDirectory}/{$file}");
 
         if (!is_dir($directory)) {
-            mkdir($directory);
+            mkdir($directory, recursive: true);
         }
 
         file_put_contents("{$this->configDirectory}/{$file}", $content);

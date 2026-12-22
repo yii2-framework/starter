@@ -81,7 +81,7 @@ Important entries:
 | Entry                                    | Reason                                                                                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `minimum-stability` and `prefer-stable`  | The application and Yii constraints currently resolve development branches while preferring stable transitive packages.          |
-| `autoload.psr-4.app\\`                   | Loads the scaffolded classes from the root `src/` directory instead of the provider copy under `vendor/`.                        |
+| `autoload.psr-4.app\\`                   | Loads the scaffolded classes from the root `src/` directory. The provider does not autoload its own copy under `vendor/`.        |
 | `allow-plugins` for `php-forge/scaffold` | The starter requires the scaffold plugin, so the project does not name it or its version; the project only authorizes it to run. |
 | `extra.scaffold.allowed-packages`        | Explicitly authorizes this provider to write into the project root.                                                              |
 | `allow-plugins`                          | Explicitly authorizes the scaffold and Yii Composer plugins.                                                                     |

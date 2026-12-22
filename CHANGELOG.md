@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.1.2 Under development
 
+- feat: let a layer add web components, console configuration and account routes, enforce SQLite foreign keys, and load `app\` from the project only.
+
 ## 0.1.1 December 19, 2026
 
 - chore: update dependencies in `composer.json`.
