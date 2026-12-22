@@ -23,7 +23,8 @@ trait ConfigCopy
      */
     private function copyConfig(): void
     {
-        $this->configDirectory = sys_get_temp_dir() . '/starter-config-' . bin2hex(random_bytes(6));
+        // the resolved path, as `__DIR__` gives it in the copied files: Windows has a short name for it.
+        $this->configDirectory = realpath(sys_get_temp_dir()) . '/starter-config-' . bin2hex(random_bytes(6));
 
         mkdir($this->configDirectory);
 
