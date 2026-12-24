@@ -88,6 +88,10 @@ vendor/bin/scaffold prune --force
   for the web application, is not read anymore and is in neither `diff`. Move each one to `config/extensions/<name>.php`
   and return its array under the key of its section: `return ['modules' => [...]];` for a file that was in
   `config/modules/`. The console application of `0.1` read no such directory.
+- The merge changed with the move. `0.1` replaced the items of a list by position; `0.2` appends them, as Yii's
+  `ArrayHelper::merge()` does. Where a moved file repeats a list that another file or `config/web.php` also declares,
+  check the result, and wrap the list in `new yii\helpers\ReplaceArrayValue([...])` to replace it whole; see
+  [Extension points](configuration.md#extension-points).
 - Between the first command and the two `reapply`, the pages fail: the old `config/web.php` names classes that are gone.
 - `prune --force` deletes the account pages, model, migrations and views of `0.1` you did not edit; the `user` table
   stays. Accounts and the debugger now come from layers, and the pages from a frontend layer: update those packages in
