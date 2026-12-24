@@ -21,9 +21,9 @@
     </a>
 </p>
 
-`yii2-framework/starter` is a reusable Yii2 application scaffold. It provides standalone web actions, user
-authentication, RBAC configuration, migrations, mail templates, semantic PHP views, console tooling, and secure web
-entry points.
+`yii2-framework/starter` is the minimal base of a Yii2 application: standalone web actions, a contact page with mail,
+console tooling, a prepared SQLite connection, and secure web entry points. Everything else, such as the pages, the
+accounts or the debugger, arrives as a layer, and the application configures itself from the files the layers bring.
 
 <picture>
     <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/yii2-framework/starter/main/docs/svgs/features-mobile.svg">
@@ -48,7 +48,6 @@ ownership commands.
 
 - PHP `>=8.3`. On PHP 8.6 add `--ignore-platform-req=php` to the Composer commands until `ezyang/htmlpurifier`, a
   requirement of Yii 22.0, allows it.
-- PHP ctype support, supplied by the extension or a Composer-compatible polyfill.
 - Composer `^2.10`.
 - Yii `^22.0@dev`.
 - The scaffold plugin `^0.7.2`, which this package requires; the project only allows it to run.
@@ -75,7 +74,7 @@ To write the project by hand instead, create an empty project directory with thi
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "yii2-framework/starter": "^0.1"
+        "yii2-framework/starter": "^0.2"
     },
     "autoload": {
         "psr-4": {
@@ -124,45 +123,44 @@ To write the project by hand instead, create an empty project directory with thi
 }
 ```
 
-Install, configure the seeded administrator before migration, and start the application:
+Install it, add the pages with a frontend layer, and start the application:
 
 ```bash
 composer install
-./yii migrate
+composer require yii2-framework/starter-frontend
+vendor/bin/scaffold add yii2-framework/starter-frontend --layer=bootstrap --yes
+composer update
 php -S localhost:8080 -t public public/router.php
 ```
 
-Open `http://localhost:8080`. The default database is `runtime/db.sqlite`.
+Open `http://localhost:8080`. Without a frontend layer the project has no views, and every page answers with an error.
 
 ## What is included
 
 ```text
 src/
 ├── commands/                 Console command example
-├── migrations/               User table and administrator seed
 └── usecases/
-    ├── shared/               CSRF filter, user model, and view adapters
-    ├── site/                 Home, about, contact, and error actions
-    └── user/                 Authentication, recovery, and administration actions
+    ├── shared/               CSRF filter, guest identity, navigation, flash messages, and view renderer
+    └── site/                 Home, about, contact, and error actions
 config/                       Web, console, database, and application parameters
-rbac/                         PhpManager roles, rules, and assignments
-resources/
-├── mail/                     HTML and text mail templates
-└── views/                    Complete layouts and site/user PHP views
+resources/mail/layouts/       HTML and text mail layouts
 public/                       Web entry point, router, images, and asset directory
 runtime/.gitignore            Runtime directory placeholder
 yii                           Console entry point
 ```
 
-The bundled views generate semantic HTML through UI Awesome packages. The provider intentionally does not impose a CSS
-framework, JavaScript runtime, or asset build pipeline. See
-[presentation customization](https://github.com/yii2-framework/starter/blob/main/docs/frontend-overlays.md) for styling,
-view ownership, and alternate renderer options.
+It is not a complete application on its own:
+
+- The pages come from a frontend layer, or from the project. See
+  [presentation customization](https://github.com/yii2-framework/starter/blob/main/docs/frontend-overlays.md).
+- An extension comes with one file for the web, `config/extensions/<name>.php`, and one for the console,
+  `config/console/extensions/<name>.php`. The starter merges the files it finds, so nobody edits `config/web.php`. See
+  [extension points](https://github.com/yii2-framework/starter/blob/main/docs/configuration.md#extension-points).
 
 ## Security before deployment
 
-The default administrator credentials, SQLite database, and file-based mail transport are development conveniences.
-Complete the
+The default SQLite database and file-based mail transport are development conveniences. Complete the
 [production checklist](https://github.com/yii2-framework/starter/blob/main/docs/configuration.md#production-checklist)
 before exposing a generated application.
 
@@ -185,7 +183,7 @@ of a page by appending `index.md` to its URL. The
 verification.
 
 - 🤖 [`yii2-framework-starter` skill](https://github.com/yii2-framework/starter/blob/main/docs/agents.md): adopting and
-  updating the scaffold, copied-file ownership, and adapting its authentication and presentation layers.
+  updating the scaffold, copied-file ownership, and adding extensions and a presentation layer.
 - 🧭 [`yii2-framework` skill](https://yii2-framework.github.io/docs/guide/skills/yii2-framework/): Yii 22.0 application
   conventions.
 

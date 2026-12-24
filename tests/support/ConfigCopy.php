@@ -69,7 +69,7 @@ trait ConfigCopy
 
     /**
      * Writes a file into the copy, creating its directory; `$file` is relative to the copy, such as
-     * `container/psr.php`.
+     * `extensions/api.php`.
      */
     private function writeConfig(string $file, string $content): void
     {

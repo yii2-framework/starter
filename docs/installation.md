@@ -1,6 +1,8 @@
 # Installation guide
 
-This guide creates a new Yii2 application from `yii2-framework/starter`.
+This guide creates a new Yii2 application from `yii2-framework/starter`. The starter is the base of an application, not
+a complete one: it ships no pages and no accounts. A frontend layer brings the pages, and each extension arrives as a
+layer with one configuration file.
 
 ## Requirements
 
@@ -27,7 +29,7 @@ Create an empty directory and add this root package manifest:
     "prefer-stable": true,
     "require": {
         "php": ">=8.3",
-        "yii2-framework/starter": "^0.1"
+        "yii2-framework/starter": "^0.2"
     },
     "autoload": {
         "psr-4": {
@@ -93,8 +95,7 @@ Important entries:
 composer install
 ```
 
-The first install creates `src/`, `config/`, `rbac/`, `resources/`, `public/`, `runtime/`, `yii`, and
-`scaffold-lock.json`.
+The first install creates `src/`, `config/`, `resources/`, `public/`, `runtime/`, `yii`, and `scaffold-lock.json`.
 
 Inspect the result:
 
@@ -110,25 +111,32 @@ When no lock file exists, `composer install` resolves dependencies through the u
 callback therefore generates the cookie validation key on the first install; `post-install-cmd` covers later locked
 installs. The callback leaves an existing non-empty key unchanged.
 
-## 3. Configure the application
+## 3. Add a frontend
 
-Before running migrations:
+The actions render views that the starter does not ship. Add a frontend layer, for example the Bootstrap one:
+
+```bash
+composer require yii2-framework/starter-frontend
+vendor/bin/scaffold add yii2-framework/starter-frontend --layer=bootstrap --yes
+composer update
+```
+
+Or write the [views of the contract](frontend-overlays.md#write-the-views-yourself) in the project. Other layers are
+added [in the same way](scaffold.md#adding-a-layer).
+
+## 4. Configure the application
 
 1. Confirm that `cookieValidationKey` in `config/params.php` is non-empty.
-2. Replace `admin.username`, `admin.email`, and `admin.password`.
-3. Choose the database in `config/db.php`.
-4. Configure mail delivery if the application must send real messages.
+2. Choose the database in `config/db.php`. The default is SQLite, in `runtime/db.sqlite`.
+3. Configure mail delivery if the application must send real messages.
 
 The configuration files use scaffold `preserve` mode, so subsequent installs do not overwrite these values.
 
-## 4. Run migrations
+The starter ships no migration. Once the project or a layer adds one, apply it with:
 
 ```bash
 ./yii migrate
 ```
-
-The migrations create the user table and seed the administrator configured in `config/params.php`. The default SQLite
-database is `runtime/db.sqlite`.
 
 ## 5. Start a local server
 

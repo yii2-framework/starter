@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use yii\caching\FileCache;
 use yii\console\controllers\{MigrateController, ServeController};
+use yii\helpers\ArrayHelper;
 use yii\log\FileTarget;
-use yii\rbac\PhpManager;
 
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
@@ -19,9 +19,6 @@ $config = [
     ],
     'basePath' => dirname(__DIR__),
     'components' => [
-        'authManager' => [
-            'class' => PhpManager::class,
-        ],
         'cache' => [
             'class' => FileCache::class,
         ],
@@ -56,28 +53,22 @@ $config = [
     'params' => $params,
 ];
 
-// extension points: every `config/console/<section>/*.php` returns an array that is merged key by key, in file name
-// order. The fragments of `config/web.php` do not apply here.
-$sections = [
-    'aliases',
-    'components',
-    'controllerMap',
-];
+// extension points: an extension adds one `config/console/extensions/<name>.php` that returns a partial configuration,
+// merged in file name order. The function keeps the variables of a file out of this one.
+$load = static fn(string $file): mixed => require $file;
 
-foreach ($sections as $section) {
-    $files = glob(__DIR__ . "/console/{$section}/*.php");
+$files = glob(__DIR__ . '/console/extensions/*.php');
 
-    foreach ($files === false ? [] : $files as $file) {
-        $fragment = require $file;
+foreach ($files === false ? [] : $files as $file) {
+    $extension = $load($file);
 
-        if (!is_array($fragment)) {
-            throw new \InvalidArgumentException(
-                "The '{$file}' file must return an array.",
-            );
-        }
-
-        $config[$section] = array_replace_recursive($config[$section], $fragment);
+    if (!is_array($extension)) {
+        throw new \InvalidArgumentException(
+            "The '{$file}' file must return an array.",
+        );
     }
+
+    $config = ArrayHelper::merge($config, $extension);
 }
 
 return $config;

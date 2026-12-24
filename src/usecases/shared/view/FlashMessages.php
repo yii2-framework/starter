@@ -13,8 +13,7 @@ use function is_scalar;
 /**
  * Collects the flash messages a layout has to show, so the layout only has to draw them.
  *
- * A presentation layer that replaces `layouts/component/alerts.php` reads the same messages without knowing how the
- * actions store them.
+ * Every presentation layer reads the messages from here without knowing how the actions store them.
  */
 final class FlashMessages
 {
@@ -39,7 +38,10 @@ final class FlashMessages
 
         foreach (['success', 'error'] as $level) {
             if ($session->hasFlash($level)) {
-                $groups[] = ['level' => $level, 'messages' => [self::text($session->getFlash($level))]];
+                $groups[] = [
+                    'level' => $level,
+                    'messages' => [self::text($session->getFlash($level))],
+                ];
             }
         }
 
@@ -54,7 +56,10 @@ final class FlashMessages
                 }
             }
 
-            $groups[] = ['level' => 'errors', 'messages' => $messages];
+            $groups[] = [
+                'level' => 'errors',
+                'messages' => $messages,
+            ];
         }
 
         return $groups;
@@ -69,6 +74,8 @@ final class FlashMessages
      */
     private static function text(mixed $value): string
     {
-        return is_scalar($value) || $value instanceof Stringable ? (string) $value : '';
+        return is_scalar($value) || $value instanceof Stringable
+            ? (string) $value
+            : '';
     }
 }

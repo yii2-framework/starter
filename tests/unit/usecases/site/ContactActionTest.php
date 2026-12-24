@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\tests\unit\usecases\site;
 
+use app\tests\support\spies\ViewRendererSpy;
 use app\usecases\shared\view\PhpViewRenderer;
 use app\usecases\site\{ContactAction, ContactForm};
 use Codeception\Test\Unit;
@@ -22,24 +23,27 @@ final class ContactActionTest extends Unit
         $_SERVER['SERVER_NAME'] = 'localhost';
         $_SERVER['REQUEST_METHOD'] = 'GET';
 
-        $action = new ContactAction(new PhpViewRenderer(), Yii::$app->mailer);
+        $renderer = new ViewRendererSpy('contact');
+
+        $action = new ContactAction($renderer, Yii::$app->mailer);
 
         $response = $action->run();
 
-        self::assertNotEmpty(
+        self::assertSame(
+            'contact',
             $response,
-            'GET must render the form.',
+            'GET must answer with the page the renderer returns.',
         );
-        self::assertIsString(
-            $response,
-            'GET must render the form as a string.',
+        self::assertSame(
+            ['site/contact'],
+            array_column($renderer->calls, 'view'),
+            'GET must render the contact view once.',
         );
-        self::assertStringContainsString('name="ContactForm[name]"', $response);
-        self::assertStringContainsString('id="contactform-email"', $response);
-        self::assertStringContainsString('type="email"', $response);
-        self::assertStringContainsString('placeholder="(999) 999-9999"', $response);
-        self::assertStringContainsString('rows="6"', $response);
-        self::assertStringContainsString('type="submit"', $response);
+        self::assertInstanceOf(
+            ContactForm::class,
+            $renderer->calls[0]['params']['model'] ?? null,
+            'The view must receive the form model.',
+        );
     }
 
     public function testActionContactPostMailerFailure(): void
@@ -194,31 +198,6 @@ final class ContactActionTest extends Unit
             Yii::$app->session->hasFlash('success'),
             'Success flash must be absent.',
         );
-    }
-
-    public function testContactViewEscapesPrefilledValues(): void
-    {
-        $_SERVER['REQUEST_URI'] = '/site/contact';
-        $_SERVER['SERVER_NAME'] = 'localhost';
-        $_SERVER['REQUEST_METHOD'] = 'GET';
-
-        $model = new ContactForm();
-        $model->name = '" autofocus onfocus="alert(1)';
-        $model->body = '<strong>Message</strong>';
-
-        $response = (new PhpViewRenderer())->render('site/contact', ['model' => $model]);
-
-        self::assertStringContainsString(
-            'value="&quot; autofocus onfocus=&quot;alert(1)"',
-            $response,
-            'Input values must be escaped as attributes.',
-        );
-        self::assertStringContainsString(
-            '&lt;strong&gt;Message&lt;/strong&gt;',
-            $response,
-            'Textarea values must be escaped as content.',
-        );
-        self::assertStringNotContainsString('<strong>Message</strong>', $response);
     }
 
     protected function tearDown(): void

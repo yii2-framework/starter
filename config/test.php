@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-use app\usecases\shared\user\User;
+use app\usecases\shared\identity\GuestIdentity;
 use app\usecases\shared\view\{PhpViewRenderer, ViewRendererInterface};
 use app\tests\support\MailerBootstrap;
 use yii\caching\FileCache;
-use yii\rbac\PhpManager;
 use yii\symfonymailer\{Mailer, Message};
 use yii\web\JsonParser;
 
@@ -19,18 +18,15 @@ return [
     'bootstrap' => [
         MailerBootstrap::class,
     ],
-    'viewPath' => '@app/resources/views',
+    // the starter ships no views: these stand in for the ones of a frontend layer.
+    'viewPath' => '@app/tests/support/data/views',
     'components' => [
         'assetManager' => [
             'basePath' => __DIR__ . '/../public/assets',
         ],
-        'authManager' => [
-            'class' => PhpManager::class,
-        ],
         'cache' => [
             'class' => FileCache::class,
         ],
-        'db' => require __DIR__ . '/test_db.php',
         'mailer' => [
             'class' => Mailer::class,
             'messageClass' => Message::class,
@@ -49,8 +45,8 @@ return [
             'showScriptName' => false,
         ],
         'user' => [
-            'identityClass' => User::class,
-            'loginUrl' => ['/user/login'],
+            'identityClass' => GuestIdentity::class,
+            'loginUrl' => null,
         ],
     ],
     'container' => [

@@ -21,27 +21,27 @@ The repository contains:
 
 ```text
 tests/
-├── acceptance/              Request-pipeline access and verb checks
+├── acceptance/              Request-pipeline status and verb checks
 ├── functional/              Integration suite reserved for application scenarios
+├── provider/                Data providers
 ├── unit/
-│   ├── migrations/          Schema and administrator seed tests
-│   ├── scaffold/            Provider manifest contract tests
-│   └── usecases/            Actions, forms, user model, filters, and view adapters
+│   ├── config/              Configuration files and their extension points
+│   └── usecases/            Actions, contact form, filters, navigation, and view renderer
 └── support/
-    ├── data/                SQLite database and fixtures
-    ├── fixtures/            Yii fixture definitions
+    ├── data/views/          Stand-in views, because the starter ships none
     ├── spies/               Test doubles requiring application inheritance
+    ├── ConfigCopy.php       Temporary copy of the configuration files
     └── MailerBootstrap.php  Shared mailer binding for test assertions
 ```
 
-`tests/_bootstrap.php` prepares the test application and migrations. `config/test.php` uses the isolated SQLite database
-in `tests/support/data/test.sqlite`, disables CSRF for test requests, and captures outgoing mail.
+`config/test.php` disables CSRF for test requests, captures outgoing mail, and reads the stand-in views. The suite needs
+no database of its own and no frontend package; the tests of `config/db.php` use a temporary SQLite file.
 
 Forward a suite or test path after Composer's `--` separator:
 
 ```bash
 composer tests -- unit
-composer tests -- unit tests/unit/usecases/user/LoginFormTest.php
+composer tests -- unit tests/unit/usecases/site/ContactFormTest.php
 composer tests -- acceptance
 ```
 

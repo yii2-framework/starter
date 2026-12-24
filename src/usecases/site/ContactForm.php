@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace app\usecases\site;
 
-use app\usecases\shared\view\FieldMetadataInterface;
 use Override;
 use yii\base\Model;
 use yii\mail\MailerInterface;
@@ -12,7 +11,7 @@ use yii\mail\MailerInterface;
 /**
  * Represents the contact form with phone validation and email sending.
  */
-class ContactForm extends Model implements FieldMetadataInterface
+class ContactForm extends Model
 {
     /**
      * Message body submitted by the user.
@@ -62,20 +61,6 @@ class ContactForm extends Model implements FieldMetadataInterface
         return false;
     }
 
-    public function getFieldConfigs(): array
-    {
-        return [
-            'body' => ['rows' => [6]],
-        ];
-    }
-
-    public function getPlaceholders(): array
-    {
-        return [
-            'phone' => '(999) 999-9999',
-        ];
-    }
-
     /**
      * Returns the validation rules for the form attributes.
      */
@@ -84,7 +69,13 @@ class ContactForm extends Model implements FieldMetadataInterface
     {
         return [
             [
-                ['name', 'email', 'phone', 'subject', 'body'],
+                [
+                    'name',
+                    'email',
+                    'phone',
+                    'subject',
+                    'body',
+                ],
                 'required',
             ],
             [

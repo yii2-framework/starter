@@ -10,14 +10,14 @@ use Yii;
 use function is_string;
 
 /**
- * Default {@see ViewRendererInterface} implementation that resolves PHP view templates under `@app/resources/views`
- * and wraps them in the shared `layouts/main.php` layout.
+ * Default {@see ViewRendererInterface} implementation that resolves PHP view templates under the view path of the
+ * application, `resources/views` in a project, and wraps them in the shared `layouts/main.php` layout.
  *
  * Answers the `site/error` view of an `AJAX` request with the plain-text summary `<name>: <message>`, without template
  * or layout, and throws {@see InvalidArgumentException} when that request lacks a `string` `name` or `message`.
  *
- * Used by `starter` out of the box. Applications that use another presentation strategy can bind a different
- * implementation in the DI container.
+ * `starter` ships no templates: a frontend layer provides them. A layer that uses another presentation strategy binds a
+ * different implementation in the DI container.
  */
 final class PhpViewRenderer implements ViewRendererInterface
 {
@@ -33,11 +33,12 @@ final class PhpViewRenderer implements ViewRendererInterface
         }
 
         $appView = Yii::$app->view;
+        $viewPath = Yii::$app->getViewPath();
 
-        $content = $appView->renderFile(Yii::getAlias("@app/resources/views/{$view}.php"), $params);
+        $content = $appView->renderFile("{$viewPath}/{$view}.php", $params);
 
         return $appView->renderFile(
-            Yii::getAlias('@app/resources/views/layouts/main.php'),
+            "{$viewPath}/layouts/main.php",
             ['content' => $content],
         );
     }

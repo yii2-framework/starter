@@ -5,30 +5,26 @@ them for development.
 
 ## Runtime dependencies
 
-| Package group                                  | Purpose                                                                                                                                                                         |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ext-ctype`                                    | Character classification used when validating token timestamps.                                                                                                                 |
-| `php-forge/scaffold`                           | Composer plugin that applies this provider and its layers to a project and provides `vendor/bin/scaffold`. Required here so a project names neither the plugin nor its version. |
-| `yiisoft/yii2`                                 | Web and console application framework, standalone actions, Active Record, RBAC, validation, and dependency injection.                                                           |
-| `yiisoft/yii2-symfonymailer`                   | Mailer implementation used by account and contact workflows.                                                                                                                    |
-| `yii2-extensions/debug`                        | Debug module referenced by `config/web.php` when `YII_ENV=dev`. It remains a runtime dependency so consumer installations receive the configured class.                         |
-| `ui-awesome/html`                              | Typed semantic HTML elements used by layouts and page templates.                                                                                                                |
-| `ui-awesome/html-core-component`               | Menu, navigation, and alert components used by layout partials.                                                                                                                 |
-| `ui-awesome/html-field`                        | Model-bound field rendering used by forms.                                                                                                                                      |
-| `ui-awesome/html-interop`                      | HTML block-tag values referenced directly by model-bound field configuration.                                                                                                   |
-| `ui-awesome/form-model` and `ui-awesome/model` | Contracts and metadata mapping used by `YiiFormModel`.                                                                                                                          |
+| Package group                | Purpose                                                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `php-forge/scaffold`         | Composer plugin that applies this provider and its layers to a project and provides `vendor/bin/scaffold`. Required here so a project names neither the plugin nor its version. |
+| `yiisoft/yii2`               | Web and console application framework, standalone actions, Active Record, validation, and dependency injection.                                                                 |
+| `yiisoft/yii2-symfonymailer` | Mailer implementation used by the contact page.                                                                                                                                 |
+
+A package that only an extension needs, such as the debugger or the accounts, is not required here: the layer that
+configures it brings the requirement.
 
 Direct requirements are retained when the repository references their public symbols. This avoids relying on a
 transitive dependency that could disappear from another package's implementation details.
 
 ## Development dependencies
 
-| Package group                                                                  | Purpose                                                                                             |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Codeception core, modules, and Verify                                          | Unit and acceptance tests, Yii integration, fixtures, filesystem assertions, and fluent assertions. |
-| `maglnet/composer-require-checker`                                             | Detects missing direct runtime requirements.                                                        |
-| `php-forge/baseline` and `php-forge/coding-standard`                           | Shared repository files, ECS rules, and Rector configuration.                                       |
-| PHPStan core, extension installer, strict rules, and `yii2-extensions/phpstan` | Maximum-level static analysis with Yii-aware types.                                                 |
+| Package group                                                                  | Purpose                                                                                   |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Codeception core, modules, and Verify                                          | Unit and acceptance tests, Yii integration, filesystem assertions, and fluent assertions. |
+| `maglnet/composer-require-checker`                                             | Detects missing direct runtime requirements.                                              |
+| `php-forge/baseline` and `php-forge/coding-standard`                           | Shared repository files, ECS rules, and Rector configuration.                             |
+| PHPStan core, extension installer, strict rules, and `yii2-extensions/phpstan` | Maximum-level static analysis with Yii-aware types.                                       |
 
 `codeception/lib-innerbrowser` is intentionally not declared directly. The repository does not reference its API, and
 `codeception/module-yii2` already supplies it transitively for the test environment.
@@ -65,9 +61,9 @@ Interpret the results separately:
 - `outdated --direct` identifies available releases but does not establish compatibility.
 - `licenses` exposes the full transitive license set for legal review.
 - `check-dependencies` finds symbols used without a corresponding direct runtime declaration. Its configuration scans
-  `src/`, production configuration, entry points, RBAC files, mail templates, page templates, and the console entry
-  point, because the package has no `autoload` section for the tool to read. Provider-only test configuration remains
-  covered by PHPStan and the test suite.
+  `src/`, production configuration, entry points, mail layouts, and the console entry point, because the package has no
+  `autoload` section for the tool to read. Provider-only test configuration remains covered by PHPStan and the test
+  suite.
 
 ## Lock-file policy
 
@@ -76,10 +72,10 @@ Consumer applications should commit their own `composer.lock` because they deplo
 
 ## License review
 
-The currently resolved graph contains `enshrined/svg-sanitize` under `GPL-2.0-or-later` through UI Awesome's SVG support
-and `ezyang/htmlpurifier` under `LGPL-2.1-or-later` through Yii. All other currently resolved packages report MIT or BSD
-3-Clause metadata. Consumers must run `composer licenses` against their own lock file and perform the legal review
-appropriate to how the application is distributed; Composer metadata is not legal advice.
+The currently resolved graph contains `ezyang/htmlpurifier` under `LGPL-2.1-or-later` through Yii. All other currently
+resolved packages report MIT or BSD 3-Clause metadata. Consumers must run `composer licenses` against their own lock
+file and perform the legal review appropriate to how the application is distributed; Composer metadata is not legal
+advice.
 
 ## Next steps
 

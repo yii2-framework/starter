@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.1.2 Under development
+## 0.2.0 Under development
 
-- feat: let a layer add web components, console configuration and account routes, enforce SQLite foreign keys, and load `app\` from the project only.
+- feat!: ship a minimal base without accounts, views or debugger; layers add one file in `config/extensions` and `config/console/extensions`.
 
 ## 0.1.1 December 19, 2026
 

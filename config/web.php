@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use app\usecases\shared\user\User;
+use app\usecases\shared\identity\GuestIdentity;
 use app\usecases\shared\view\{PhpViewRenderer, ViewRendererInterface};
 use yii\caching\FileCache;
+use yii\helpers\ArrayHelper;
 use yii\log\FileTarget;
 use yii\mail\MailerInterface;
-use yii\rbac\PhpManager;
 use yii\symfonymailer\{Mailer, Message};
 use yii\web\JsonParser;
 
@@ -29,9 +29,6 @@ $config = [
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
     'components' => [
-        'authManager' => [
-            'class' => PhpManager::class,
-        ],
         'cache' => [
             'class' => FileCache::class,
         ],
@@ -74,9 +71,9 @@ $config = [
             'showScriptName' => false,
         ],
         'user' => [
-            'enableAutoLogin' => true,
-            'identityClass' => User::class,
-            'loginUrl' => ['/user/login'],
+            // no accounts here: every visitor is a guest, and a page for signed-in visitors answers 403.
+            'identityClass' => GuestIdentity::class,
+            'loginUrl' => null,
         ],
     ],
     'container' => [
@@ -95,7 +92,7 @@ $config = [
     'actionNamespace' => 'app\\usecases',
     'defaultRoute' => 'site/home',
     // reset the peak memory counter, so `memory_get_peak_usage()` covers this request also in a process that serves
-    // several requests, as a worker runtime does; the debug toolbar and the logs read that counter.
+    // several requests, as a worker runtime does.
     'on beforeRequest' => static function (): void {
         memory_reset_peak_usage();
     },
@@ -103,48 +100,30 @@ $config = [
     'viewPath' => '@app/resources/views',
 ];
 
-if (YII_ENV === 'dev') {
-    $config['bootstrap'][] = 'debug';
-    $config['modules'] = [
-        'debug' => [
-            'class' => \yii\debug\Module::class,
-            // uncomment the following to add your IP if you are not connecting from localhost.
-            //'allowedIPs' => ['127.0.0.1', '::1'],
-        ],
-    ];
-}
+// extension points: an extension adds one `config/extensions/<name>.php` that returns a partial configuration, merged in
+// file name order. The function keeps the variables of a file out of this one.
+$load = static fn(string $file): mixed => require $file;
 
-// extension points: a layer adds a file instead of editing this one. Every `config/bootstrap/*.php`,
-// `config/components/*.php`, `config/container/*.php` and `config/modules/*.php` returns an array that joins, in file
-// name order, the section with the same name: the items of `bootstrap` are appended, the others are merged key by key.
-$sections = [
-    'bootstrap',
-    'components',
-    'container',
-    'modules',
-];
+$files = glob(__DIR__ . '/extensions/*.php');
 
-foreach ($sections as $section) {
-    $files = glob(__DIR__ . "/{$section}/*.php");
+foreach ($files === false ? [] : $files as $file) {
+    $extension = $load($file);
 
-    foreach ($files === false ? [] : $files as $file) {
-        $fragment = require $file;
-
-        if (!is_array($fragment)) {
-            throw new \InvalidArgumentException(
-                "The '{$file}' file must return an array.",
-            );
-        }
-
-        $config[$section] = $section === 'bootstrap'
-            ? [...$config[$section], ...array_values($fragment)]
-            : array_replace_recursive($config[$section] ?? [], $fragment);
+    if (!is_array($extension)) {
+        throw new \InvalidArgumentException(
+            "The '{$file}' file must return an array.",
+        );
     }
+
+    $config = ArrayHelper::merge($config, $extension);
 }
 
 if (YII_ENV !== 'dev') {
-    // the debugger belongs to development only, also when a fragment configures it.
-    unset($config['modules']['debug']);
+    // the debugger belongs to development only, whatever an extension declares.
+    $config['bootstrap'] = array_values(
+        array_filter((array) ($config['bootstrap'] ?? []), static fn(mixed $item): bool => $item !== 'debug'),
+    );
+    $config['modules'] = array_diff_key((array) ($config['modules'] ?? []), ['debug' => true]);
 }
 
 return $config;
