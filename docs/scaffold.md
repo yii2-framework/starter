@@ -84,6 +84,10 @@ vendor/bin/scaffold prune --force
 
 - Apply your own settings again from the two `diff` outputs. `config/params.php` is not touched, so the cookie
   validation key stays.
+- A file of your own in `config/bootstrap/`, `config/container/` or `config/modules/`, the three directories `0.1` read
+  for the web application, is not read anymore and is in neither `diff`. Move each one to `config/extensions/<name>.php`
+  and return its array under the key of its section: `return ['modules' => [...]];` for a file that was in
+  `config/modules/`. The console application of `0.1` read no such directory.
 - Between the first command and the two `reapply`, the pages fail: the old `config/web.php` names classes that are gone.
 - `prune --force` deletes the account pages, model, migrations and views of `0.1` you did not edit; the `user` table
   stays. Accounts and the debugger now come from layers, and the pages from a frontend layer: update those packages in
