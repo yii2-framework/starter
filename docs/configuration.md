@@ -134,8 +134,8 @@ return [
   needs a parameter reads `config/params.php` itself.
 - The directory is optional, and the starter ships none. A scaffold layer adds its file there, so no layer ships a
   second `config/web.php`.
-- The `debug` module and its `bootstrap` entry are removed unless `YII_ENV` is `dev`, whatever a file declares: the
-  debugger never runs in production.
+- The module with the ID `debug` and its `bootstrap` entry are removed unless `YII_ENV` is `dev`, whatever a file
+  declares, so the debugger does not run in production. The rule goes by that ID: keep it for the debugger.
 - These files apply to the web application only; the console application has [its own](#console-extension-points).
 
 ### Account links

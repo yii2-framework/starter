@@ -66,6 +66,29 @@ reference][modes] for their contracts.
 - A `preserve` file you edited does not fail `vendor/bin/scaffold status --exit-code`; `config/params.php` is edited
   from the first install, because the Yii installer writes the cookie validation key into it.
 
+### Updating an application created with `0.1`
+
+Version `0.2` reads the configuration of extensions from `config/extensions/` and `config/console/extensions/`. An
+application created with `0.1` keeps its own `config/web.php` and `config/console.php`, which are `preserve` files and
+still read the old section directories, so the files a layer adds stay unread until both are taken again:
+
+```bash
+composer require yii2-framework/starter:^0.2
+vendor/bin/scaffold diff config/web.php                  # shows your changes, to apply them again afterwards
+vendor/bin/scaffold diff config/console.php
+vendor/bin/scaffold reapply config/web.php --force
+vendor/bin/scaffold reapply config/console.php --force
+vendor/bin/scaffold prune                                # lists the files that no package ships anymore
+vendor/bin/scaffold prune --force
+```
+
+- Apply your own settings again from the two `diff` outputs. `config/params.php` is not touched, so the cookie
+  validation key stays.
+- Between the first command and the two `reapply`, the pages fail: the old `config/web.php` names classes that are gone.
+- `prune --force` deletes the account pages, model, migrations and views of `0.1` you did not edit; the `user` table
+  stays. Accounts and the debugger now come from layers, and the pages from a frontend layer: update those packages in
+  the same `composer require`.
+
 ## Lock file
 
 `scaffold-lock.json` records each destination, provider, source path, mode, and content hash. Consumer applications
