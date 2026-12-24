@@ -2,14 +2,20 @@
 <svg viewBox="0 0 620 620" width="100%" height="580" xmlns="http://www.w3.org/2000/svg">
     <style>
         text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        .box-bg { fill: #e9f7ef; stroke: #b7e4c7; stroke-width: 1; }
-        .title { font-weight: 700; font-size: 14px; fill: #1a202c; }
-        .content { font-size: 11px; fill: #4a5568; }
+        .box-bg { fill: rgba(31, 136, 61, 0.1); }
+        .title { font-weight: 700; font-size: 14px; fill: #000000; }
+        .content { font-size: 11px; fill: #333333; }
+
+        @media (prefers-color-scheme: dark) {
+            .box-bg { fill: rgba(31, 136, 61, 0.2); }
+            .title { fill: #ffffff; }
+            .content { fill: #ffffff; }
+        }
     </style>
 
     <g>
         <rect class="box-bg" x="16" y="16" width="588" height="84" rx="6"/>
-        <rect x="16" y="16" width="4" height="84" fill="#42b883"/>
+        <rect x="16" y="16" width="4" height="84" fill="#1f883d"/>
         <text class="title" x="32" y="42">Console &amp; Web Entrypoints</text>
         <text class="content" x="32" y="66">CLI &#8226; HelloController &#8226; production index.php</text>
         <text class="content" x="32" y="84">Built-in PHP server via router.php</text>
@@ -17,15 +23,15 @@
 
     <g>
         <rect class="box-bg" x="16" y="116" width="588" height="84" rx="6"/>
-        <rect x="16" y="116" width="4" height="84" fill="#42b883"/>
+        <rect x="16" y="116" width="4" height="84" fill="#1f883d"/>
         <text class="title" x="32" y="142">Database Layer</text>
-        <text class="content" x="32" y="166">SQLite-ready db.php &#8226; CreateUserTable &#8226; CreateAdminUser</text>
-        <text class="content" x="32" y="184">safeUp() / safeDown() migrations &#8226; User ActiveRecord + Search</text>
+        <text class="content" x="32" y="166">SQLite-ready db.php shared by web and console &#8226; Any Yii database</text>
+        <text class="content" x="32" y="184">Write-ahead log, busy timeout and foreign keys for SQLite</text>
     </g>
 
     <g>
         <rect class="box-bg" x="16" y="216" width="588" height="84" rx="6"/>
-        <rect x="16" y="216" width="4" height="84" fill="#42b883"/>
+        <rect x="16" y="216" width="4" height="84" fill="#1f883d"/>
         <text class="title" x="32" y="242">Quality Tooling</text>
         <text class="content" x="32" y="266">PHPStan level max &#8226; Codeception 5.3 &#8226; PSR-12 / PER 3.0</text>
         <text class="content" x="32" y="284">Rector &#8226; composer-require-checker</text>
@@ -33,25 +39,25 @@
 
     <g>
         <rect class="box-bg" x="16" y="316" width="588" height="84" rx="6"/>
-        <rect x="16" y="316" width="4" height="84" fill="#42b883"/>
-        <text class="title" x="32" y="342">RBAC + Mail</text>
-        <text class="content" x="32" y="366">PhpManager items, rules, assignments &#8226; Symfony Mailer</text>
-        <text class="content" x="32" y="384">HTML + text layouts for verify and reset</text>
+        <rect x="16" y="316" width="4" height="84" fill="#1f883d"/>
+        <text class="title" x="32" y="342">Contact + Mail</text>
+        <text class="content" x="32" y="366">Contact form with CSRF and verb filters &#8226; Symfony Mailer</text>
+        <text class="content" x="32" y="384">HTML + text mail layouts</text>
     </g>
 
     <g>
         <rect class="box-bg" x="16" y="416" width="588" height="84" rx="6"/>
-        <rect x="16" y="416" width="4" height="84" fill="#42b883"/>
+        <rect x="16" y="416" width="4" height="84" fill="#1f883d"/>
         <text class="title" x="32" y="442">Scaffold Provider</text>
         <text class="content" x="32" y="466">Ships via php-forge/scaffold &#8226; Declarative manifest</text>
-        <text class="content" x="32" y="484">Per-file preserve modes for config and rbac</text>
+        <text class="content" x="32" y="484">Per-file preserve modes for config</text>
     </g>
 
     <g>
         <rect class="box-bg" x="16" y="516" width="588" height="84" rx="6"/>
-        <rect x="16" y="516" width="4" height="84" fill="#42b883"/>
-        <text class="title" x="32" y="542">User Authentication</text>
-        <text class="content" x="32" y="566">Login &#8226; Signup &#8226; Password reset &#8226; Email verification</text>
-        <text class="content" x="32" y="584">ActiveRecord User + form and search models + contact workflow</text>
+        <rect x="16" y="516" width="4" height="84" fill="#1f883d"/>
+        <text class="title" x="32" y="542">Extension Points</text>
+        <text class="content" x="32" y="566">One configuration file per extension, for web and console</text>
+        <text class="content" x="32" y="584">Accounts, debugger and frontends arrive as layers</text>
     </g>
 </svg>

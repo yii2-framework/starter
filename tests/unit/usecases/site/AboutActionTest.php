@@ -4,35 +4,33 @@ declare(strict_types=1);
 
 namespace app\tests\unit\usecases\site;
 
-use app\usecases\shared\view\PhpViewRenderer;
+use app\tests\support\spies\ViewRendererSpy;
 use app\usecases\site\AboutAction;
 use Codeception\Test\Unit;
 
 /**
- * Unit tests for {@see AboutAction} static page rendering.
+ * Unit tests for {@see AboutAction} handing the about page to the view renderer.
  */
 final class AboutActionTest extends Unit
 {
     public function testActionAbout(): void
     {
-        $_SERVER['REQUEST_URI'] = '/site/about';
-        $_SERVER['SERVER_NAME'] = 'localhost';
-        $_SERVER['REQUEST_METHOD'] = 'GET';
+        $renderer = new ViewRendererSpy('about');
 
-        $action = new AboutAction(new PhpViewRenderer());
-
-        $response = $action->run();
-
-        self::assertNotEmpty(
-            $response,
-            'Body must be non-empty.',
+        self::assertSame(
+            'about',
+            (new AboutAction($renderer))->run(),
+            'Body must be the one the renderer returns.',
         );
-    }
-
-    protected function tearDown(): void
-    {
-        unset($_SERVER['REQUEST_URI'], $_SERVER['SERVER_NAME'], $_SERVER['REQUEST_METHOD']);
-
-        parent::tearDown();
+        self::assertSame(
+            [
+                [
+                    'view' => 'site/about',
+                    'params' => [],
+                ],
+            ],
+            $renderer->calls,
+            'Renderer must receive the about view once, without parameters.',
+        );
     }
 }

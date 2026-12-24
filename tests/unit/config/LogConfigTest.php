@@ -34,7 +34,7 @@ final class LogConfigTest extends Unit
         $_COOKIE['session'] = 'cookie-secret';
         $_SERVER['STARTER_SECRET'] = 'environment-secret';
         $_SERVER['REQUEST_METHOD'] = 'POST';
-        $_SERVER['REQUEST_URI'] = '/user/reset-password?token=uri-secret';
+        $_SERVER['REQUEST_URI'] = '/account/reset?token=uri-secret';
         $_SERVER['HTTP_USER_AGENT'] = 'starter-test';
 
         $context = $this->context('web.php');

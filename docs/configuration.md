@@ -1,7 +1,7 @@
 # Configuration reference
 
-All configuration and RBAC files copied to consumers use scaffold `preserve` mode. They are created when missing and are
-not overwritten by later provider updates.
+All configuration files copied to consumers use scaffold `preserve` mode. They are created when missing and are not
+overwritten by later provider updates.
 
 ## Database configuration
 
@@ -34,8 +34,6 @@ applications use this file, so migrations and web requests share the same connec
 `config/db.php` uses scaffold `preserve` mode: an existing project keeps its own file, so copy these settings by hand to
 get them.
 
-The provider-only `config/test_db.php` uses a separate SQLite database at `tests/support/data/test.sqlite`.
-
 ## Logging
 
 `config/web.php` and `config/console.php` write `error` and `warning` messages to `runtime/logs/app.log`. Yii appends
@@ -67,152 +65,153 @@ The file uses scaffold `preserve` mode: an existing project keeps its own, so ad
 
 `config/web.php` calls `memory_reset_peak_usage()` in a `beforeRequest` handler. Under PHP-FPM every request starts a
 new process state and the call changes nothing. In a process that serves several requests, such as a worker runtime, the
-peak would otherwise be the highest value since the process started; with the reset, `memory_get_peak_usage()`, the
-debug toolbar and the logs report the peak of the current request.
+peak would otherwise be the highest value since the process started; with the reset, `memory_get_peak_usage()` reports
+the peak of the current request.
 
 ## Application parameters
 
 `config/params.php` is loaded by the web and console applications.
 
-| Key                                    | Default                  | Purpose                                                                         |
-| -------------------------------------- | ------------------------ | ------------------------------------------------------------------------------- |
-| `admin.email`                          | `admin@example.com`      | Email used by the administrator seed migration.                                 |
-| `admin.password`                       | `admin`                  | Password used by the administrator seed migration. Replace it before migration. |
-| `admin.username`                       | `admin`                  | Username used by the administrator seed migration.                              |
-| `adminEmail`                           | `admin@example.com`      | Recipient for contact messages.                                                 |
-| `cookieValidationKey`                  | Generated during install | Secret used to sign request cookies. `config/web.php` rejects an empty value.   |
-| `senderEmail`                          | `noreply@example.com`    | Sender address for application mail.                                            |
-| `senderName`                           | `Example.com mailer`     | Sender display name for application mail.                                       |
-| `supportEmail`                         | `support@example.com`    | Support address used by account workflows.                                      |
-| `user.emailVerificationTokenExpire`    | `86400`                  | Verification-token lifetime in seconds.                                         |
-| `user.passwordMinLength`               | `8`                      | Minimum password length for signup and password reset.                          |
-| `user.passwordResetTokenExpire`        | `3600`                   | Password-reset-token lifetime in seconds.                                       |
-| `user.resendVerificationEmailCooldown` | `60`                     | Delay between verification-email resend requests, in seconds.                   |
+| Key                   | Default                  | Purpose                                                                       |
+| --------------------- | ------------------------ | ----------------------------------------------------------------------------- |
+| `adminEmail`          | `admin@example.com`      | Recipient for contact messages.                                               |
+| `cookieValidationKey` | Generated during install | Secret used to sign request cookies. `config/web.php` rejects an empty value. |
+| `senderEmail`         | `noreply@example.com`    | Sender address for application mail.                                          |
+| `senderName`          | `Example.com mailer`     | Sender display name for application mail.                                     |
+| `supportEmail`        | `support@example.com`    | Support address a frontend shows to visitors.                                 |
 
 ## Web application
 
 `config/web.php` configures:
 
 - `actionNamespace` as `app\usecases`, allowing routes such as `site/home` to resolve standalone action classes.
-- `user.identityClass` as `app\usecases\shared\user\User`.
-- `yii\rbac\PhpManager` using the preserved files under `rbac/`.
+- `user.identityClass` as `app\usecases\shared\identity\GuestIdentity`, which finds no identity: every visitor is a
+  guest, and an access filter that needs a signed-in visitor answers `403`.
 - `site/error` as the standalone error action, which renders every error, AJAX requests included, through the bound view
   renderer.
 - pretty URLs without the entry-script name.
 - CSRF validation and a required cookie validation key.
 - `ViewRendererInterface` with the bundled `PhpViewRenderer` implementation.
-- `MailerInterface` as a singleton Symfony Mailer adapter using templates under `resources/mail`.
+- `MailerInterface` as a singleton Symfony Mailer adapter, whose templates and layouts live under `resources/mail`.
 
 The default mailer uses file transport and writes messages below `runtime/`. Replace that development setting with a
 real transport before production.
 
-When `YII_ENV=dev`, the debug module is bootstrapped. The debug package is a runtime dependency because the shipped
-configuration references its module class.
+It configures no accounts, no authorization manager and no debugger. Each of them is an extension that arrives with a
+file of its own.
 
 ### Extension points
 
-`config/web.php` is extended with files, not edited. Each file returns an array:
-
-| Directory            | Joins                    | Example                                                |
-| -------------------- | ------------------------ | ------------------------------------------------------ |
-| `config/bootstrap/`  | the `bootstrap` list     | `[Bootstrap::class]`                                   |
-| `config/components/` | the `components` section | `['user' => ['identityClass' => Identity::class]]`     |
-| `config/container/`  | the `container` section  | `['definitions' => [Interface::class => Impl::class]]` |
-| `config/modules/`    | the `modules` section    | `['api' => ['class' => Module::class]]`                |
-
-- The items of a `config/bootstrap/` file are appended to the list, after the ones `config/web.php` declares: a class
-  that implements `yii\base\BootstrapInterface`, a component ID or a module ID.
-- The files of a directory are read in file name order. `components`, `container` and `modules` are merged key by key: a
-  later file changes one key of a definition and keeps the others.
-- A file that does not return an array stops the application with an `InvalidArgumentException` that names it.
-- The directories are optional, and the starter ships none. A scaffold layer adds its own file there, for example a
-  worker runtime that binds the PSR-17 factories in `config/container/psr.php`, so no layer ships a second
-  `config/web.php`.
-- `config/modules/debug.php` changes the debug module, its class included, only when `YII_ENV=dev`; in any other
-  environment the `debug` module is removed whatever a file declares.
-- These directories apply to the web application only; the console application has [its own](#console-extension-points).
-
-The account links of the navigation are the properties of `app\usecases\shared\view\AccountRoutes`: `index`, `login`,
-`logout` and `signup`. A file in `config/container/` points them at another module:
+An extension is configured by one file for the web application, `config/extensions/<name>.php`; nobody edits
+`config/web.php` for it. The file returns a partial Yii configuration with any section the extension needs:
 
 ```php
+use app\modules\api\Module;
 use app\usecases\shared\view\AccountRoutes;
 
 return [
-    'definitions' => [
-        AccountRoutes::class => ['login' => '/account/login', 'signup' => '/account/register'],
+    'bootstrap' => ['api'],
+    'components' => [
+        'user' => ['loginUrl' => ['/account/login']],
+    ],
+    'container' => [
+        'definitions' => [
+            AccountRoutes::class => ['login' => '/account/login', 'logout' => '/account/logout'],
+        ],
+    ],
+    'modules' => [
+        'api' => ['class' => Module::class],
     ],
 ];
 ```
 
-`user.loginUrl`, the page a guest is redirected to, is a component setting: change it in `config/components/`.
+- The files are merged in file name order, over `config/web.php`, with `yii\helpers\ArrayHelper::merge()`: the items of
+  a list, such as `bootstrap`, are appended, and a value with a key replaces the earlier one.
+- `new yii\helpers\ReplaceArrayValue([...])` replaces a list instead of adding to it, for example the `loginUrl` another
+  file set, and `new yii\helpers\UnsetArrayValue()` removes an entry.
+- A file that does not return an array stops the application with an `InvalidArgumentException` that names it.
+- The variables of a file stay in it: it does not see the ones of `config/web.php` and cannot change them. A file that
+  needs a parameter reads `config/params.php` itself.
+- The directory is optional, and the starter ships none. A scaffold layer adds its file there, so no layer ships a
+  second `config/web.php`.
+- The `debug` module and its `bootstrap` entry are removed unless `YII_ENV` is `dev`, whatever a file declares: the
+  debugger never runs in production.
+- These files apply to the web application only; the console application has [its own](#console-extension-points).
+
+### Account links
+
+The properties of `app\usecases\shared\view\AccountRoutes` are the only place that tells the navigation where the
+account pages are. Each one is `null` by default, and the navigation shows an entry only when its route is declared, as
+in the example above:
+
+| Property          | Entry                                                                         |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `index`           | The account list, for signed-in visitors who hold `indexPermission`.          |
+| `indexPermission` | The permission the account list requires; without one the entry is not shown. |
+| `login`           | The sign-in page, for guests.                                                 |
+| `logout`          | The sign-out form of a signed-in visitor, sent as `POST`.                     |
+| `signup`          | The registration page, for guests.                                            |
+
+The page a guest is redirected to is a setting of the `user` component, `loginUrl`. The permission is checked with the
+`authManager` component, which the file of the extension declares too.
 
 ## Console application
 
 `config/console.php` provides:
 
 - `app\commands` as the controller namespace, and `src/commands/` as the directory whose commands `./yii` lists.
-- `app\migrations` as the migration namespace.
-- the same database, cache, RBAC, and parameter configuration used by the application.
+- `app\migrations` as the migration namespace, in `src/migrations/`. The starter ships no migration;
+  `./yii migrate/create 'app\migrations\CreateNoteTable'` creates the directory with the first one.
+- the same database, cache, and parameter configuration used by the web application.
 - `./yii serve` with `public/` as its document root.
 
 ### Console extension points
 
-`config/console.php` is extended in the same way, from directories of its own. Each file returns an array that is merged
-key by key, in file name order:
-
-| Directory                       | Joins                       | Example                                        |
-| ------------------------------- | --------------------------- | ---------------------------------------------- |
-| `config/console/aliases/`       | the `aliases` section       | `['@reports' => '/srv/reports']`               |
-| `config/console/components/`    | the `components` section    | `['mailer' => ['class' => Mailer::class]]`     |
-| `config/console/controllerMap/` | the `controllerMap` section | `['report' => ['class' => Controller::class]]` |
-
-A file that adds a migration namespace to `./yii migrate` uses the namespace as the key too. Items without a key would
-take the place of `app\migrations`, and of the namespaces of other files:
+The console application is extended in the same way and with the same merge rules, by one file of its own:
+`config/console/extensions/<name>.php`. An extension that brings a command and a migration returns:
 
 ```php
+use vendor\package\console\ReportController;
+
 return [
-    'migrate' => [
-        'migrationNamespaces' => ['vendor\package\migrations' => 'vendor\package\migrations'],
+    'controllerMap' => [
+        'migrate' => [
+            'migrationNamespaces' => ['vendor\package\migrations'],
+        ],
+        'report' => ReportController::class,
     ],
 ];
 ```
 
+The namespace is appended to the list, after `app\migrations`, so `./yii migrate` applies the migrations of both.
+
 ## Test application
 
-`config/test.php` is isolated from the normal application configuration. It uses the test database, disables CSRF for
-test requests, captures mail through file transport, and binds the same PHP view renderer used by the application.
+`config/test.php` is isolated from the normal application configuration. It disables CSRF for test requests, captures
+mail through file transport, and binds the same PHP view renderer used by the application, which reads the stand-in
+views of `tests/support/data/views/`.
 
 `public/index-test.php` is fail-closed: it returns `404` unless the process environment contains `YII_ENV=test`, and it
-then accepts only loopback clients. These test files and `config/test_db.php` are excluded from consumer scaffolds; they
-exist only for this package's test suite.
-
-## RBAC
-
-Yii `PhpManager` reads these preserved files:
-
-- `rbac/items.php` for roles and permissions.
-- `rbac/rules.php` for serialized rule definitions.
-- `rbac/assignments.php` for user assignments.
-
-Applications may edit these files or replace the `authManager` component with another Yii RBAC backend.
+then accepts only loopback clients. These test files are excluded from consumer scaffolds; they exist only for this
+package's test suite.
 
 ## Mail and views
 
-Mail templates under `resources/mail/` and page templates under `resources/views/` use `replace` mode. An unmodified
-template receives provider updates; a consumer-modified template is skipped. Use `scaffold eject` when the application
-should own a template permanently.
+The two layouts under `resources/mail/layouts/` wrap the mail templates an application or an extension composes; the
+contact page sends plain text and needs none. They use `replace` mode: an unmodified file receives provider updates; a
+consumer-modified file is skipped. Use `scaffold eject` when the application should own a file permanently.
+
+The page templates under `resources/views/` come from a [frontend layer](frontend-overlays.md).
 
 ## Production checklist
 
 - [ ] Set `YII_ENV=prod`; `public/index.php` otherwise defaults to the development environment.
 - [ ] Use a generated, private `cookieValidationKey`.
-- [ ] Replace the default administrator credentials before applying the seed migration.
 - [ ] Configure a production database and restrict its credentials.
 - [ ] Replace file mail transport with the required production transport.
 - [ ] Set valid administrator, sender, and support email addresses.
 - [ ] Add application-specific rate limits and abuse controls to public form endpoints.
-- [ ] Review RBAC roles and assignments.
+- [ ] Review the settings each file under `config/extensions/` brings.
 - [ ] Keep `runtime/` and `public/assets/` writable only by the required service account.
 - [ ] Run migrations, tests, static analysis, and `composer audit` during deployment validation.
 

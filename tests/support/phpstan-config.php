@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use app\usecases\shared\user\User;
+use app\usecases\shared\identity\GuestIdentity;
 use yii\caching\FileCache;
 use yii\log\FileTarget;
 use yii\symfonymailer\Mailer;
@@ -41,7 +41,7 @@ return [
             'class' => UrlManager::class,
         ],
         'user' => [
-            'identityClass' => User::class,
+            'identityClass' => GuestIdentity::class,
         ],
     ],
     'params' => require dirname(__DIR__, 2) . '/config/params.php',

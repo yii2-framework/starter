@@ -12,7 +12,6 @@ The root `scaffold.json` declares the complete public file set:
     "copy": [
         "src",
         "config",
-        "rbac",
         "resources",
         "public",
         "yii",
@@ -20,12 +19,10 @@ The root `scaffold.json` declares the complete public file set:
     ],
     "exclude": [
         "config/test.php",
-        "config/test_db.php",
         "public/index-test.php"
     ],
     "modes": {
         "config/*.php": "preserve",
-        "rbac/*.php": "preserve",
         "public/assets/.gitignore": "preserve",
         "public/images/**": "preserve",
         "runtime/.gitignore": "preserve"
@@ -48,8 +45,8 @@ This provider uses two modes:
 | `replace`  | Writes a missing file and updates a tracked file when its current hash still matches the lock. A consumer-modified file is skipped with a warning. |
 | `preserve` | Writes only when the destination does not exist. An existing file is never overwritten by automatic application.                                   |
 
-The preserved paths contain configuration, RBAC state, public images, and writable-directory placeholders. Other
-application code and templates default to `replace`.
+The preserved paths contain configuration, public images, and writable-directory placeholders. Other application code
+and templates default to `replace`.
 
 The plugin also supports `append` and `prepend`; this provider does not use them. See the upstream [file-mode
 reference][modes] for their contracts.
@@ -59,7 +56,7 @@ reference][modes] for their contracts.
 | Paths                                               | Mode       | After `composer update`                                                                   |
 | --------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
 | `src/**`, `resources/**`, `public/index.php`, `yii` | `replace`  | Updated while you have not edited the file. An edited file is skipped and reported.       |
-| `config/*.php`, `rbac/*.php`, `public/images/**`    | `preserve` | Never updated. A fix to one of them arrives as a note in the changelog, to apply by hand. |
+| `config/*.php`, `public/images/**`                  | `preserve` | Never updated. A fix to one of them arrives as a note in the changelog, to apply by hand. |
 
 - Editing a `replace` file is a decision to maintain it: from then on it stops receiving fixes, and
   `vendor/bin/scaffold status` reports it as `modified`, or as `conflict` once the provider changes it too. Run
@@ -84,7 +81,7 @@ The two lock files serve different purposes:
 ```bash
 vendor/bin/scaffold providers
 vendor/bin/scaffold status
-vendor/bin/scaffold diff src/usecases/user/LoginAction.php
+vendor/bin/scaffold diff src/usecases/site/ContactAction.php
 ```
 
 `status` reports each tracked path with a state such as `synced`, `modified`, `outdated`, `conflict`, `missing` or
@@ -96,7 +93,7 @@ change in a destination.
 Force a tracked file back to the provider version:
 
 ```bash
-vendor/bin/scaffold reapply src/usecases/user/LoginAction.php --force
+vendor/bin/scaffold reapply src/usecases/site/ContactAction.php --force
 ```
 
 Without `--force`, reapply skips consumer-modified `replace` files. A `preserve` file also requires `--force` before an
@@ -105,7 +102,7 @@ existing destination can be overwritten.
 Stop tracking a file without deleting it:
 
 ```bash
-vendor/bin/scaffold eject resources/views/site/home.php --yes
+vendor/bin/scaffold eject src/usecases/site/HomeAction.php --yes
 ```
 
 After ejection, the application owns the file and future provider operations do not update it.
@@ -122,21 +119,27 @@ vendor/bin/scaffold status
 Review every warning and diff before forcing a file. Do not overwrite application modifications merely to make status
 output clean.
 
-## Adding a presentation layer
+## Adding a layer
 
-A layer is another scaffold provider that ships only the files that differ from this one, for example the views of a CSS
-framework. It declares `extends` on `yii2-framework/starter`, so it is applied after it wherever the project lists it.
+A layer is another scaffold provider that adds to this one. It declares `extends` on `yii2-framework/starter`, so it is
+applied after it wherever the project lists it. There are two kinds:
+
+- a frontend layer owns the pages of one UI technology; the starter ships none, so a complete application has one. The
+  [view contract](frontend-overlays.md#view-contract) lists what it provides;
+- any other layer only wires a package: it brings the Composer requirement and one configuration file per application,
+  `config/extensions/<name>.php` for the web and `config/console/extensions/<name>.php` for the console, which the
+  starter [merges by itself](configuration.md#extension-points). The code stays in `vendor/`.
+
 Require it and add it:
 
 ```bash
-composer require vendor/application-presentation
-vendor/bin/scaffold add vendor/application-presentation          # shows what changes in composer.json
-vendor/bin/scaffold add vendor/application-presentation --yes    # applies it and writes the files
+composer require vendor/application-layer
+vendor/bin/scaffold add vendor/application-layer        # shows what changes in composer.json
+vendor/bin/scaffold add vendor/application-layer --yes  # applies it and writes the files
 ```
 
-`vendor/bin/scaffold remove vendor/application-presentation --yes` takes it out again: the views go back to the ones of
-this provider, and the files only the layer shipped stay on disk as orphans until `vendor/bin/scaffold prune --force`.
-The [view contract](frontend-overlays.md#view-contract) lists the paths a layer overrides.
+`vendor/bin/scaffold remove vendor/application-layer --yes` takes it out again: the files only the layer shipped stay on
+disk as orphans, and its configuration stays active, until `vendor/bin/scaffold prune --force`.
 
 ## Layer packages
 

@@ -21,7 +21,6 @@
         "config/params.php",
         "config/web.php",
         "public/*.php",
-        "rbac/*.php",
         "resources/**/*.php",
         "src/**/*.php",
         "yii"

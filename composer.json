@@ -1,12 +1,11 @@
 {
     "name": "yii2-framework/starter",
     "type": "yii2-scaffold",
-    "description": "Shared Yii2 scaffold with standalone actions, authentication, RBAC, mail, views, and CLI tooling.",
+    "description": "Minimal Yii2 application scaffold, extended by layers that each add one configuration file per application.",
     "keywords": [
         "yii2",
         "scaffold",
         "backend",
-        "rbac",
         "sqlite"
     ],
     "license": "BSD-3-Clause",
@@ -20,15 +19,7 @@
     ],
     "require": {
         "php": ">=8.3",
-        "ext-ctype": "*",
         "php-forge/scaffold": "^0.7.2",
-        "ui-awesome/form-model": "^0.2.3",
-        "ui-awesome/html": "^0.7.2",
-        "ui-awesome/html-core-component": "^0.5",
-        "ui-awesome/html-field": "^0.2",
-        "ui-awesome/html-interop": "^0.4.2",
-        "ui-awesome/model": "^0.2.3",
-        "yii2-extensions/debug": "^0.3",
         "yiisoft/yii2": "^22.0@dev",
         "yiisoft/yii2-symfonymailer": "^5.0|^22.0@dev"
     },

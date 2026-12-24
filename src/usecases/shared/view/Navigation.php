@@ -10,14 +10,13 @@ use yii\web\User;
 /**
  * Decides which entries the main navigation shows to a visitor, so a layout only has to draw them.
  *
- * A presentation layer that replaces `layouts/component/menu.php` keeps the same entries and the same access rules
- * without repeating them.
+ * Every presentation layer reads the same entries and the same access rules from here instead of repeating them.
  */
 final class Navigation
 {
     /**
-     * Returns the account routes of the application: the ones of the starter, or the ones a layer declares in the
-     * container for {@see AccountRoutes}.
+     * Returns the account routes an extension declares in the container for {@see AccountRoutes}; each one is `null`
+     * when no extension declares it.
      */
     public static function accountRoutes(): AccountRoutes
     {
@@ -30,15 +29,16 @@ final class Navigation
      *
      * @param User $user User component of the current request.
      *
-     * @return bool `true` for a signed-in visitor, `false` for a guest.
+     * @return bool `true` for a signed-in visitor when the logout route is declared, `false` otherwise.
      */
     public static function canLogout(User $user): bool
     {
-        return $user->isGuest === false;
+        return self::accountRoutes()->logout !== null && $user->isGuest === false;
     }
 
     /**
-     * Returns the entries the visitor may follow, in display order.
+     * Returns the entries the visitor may follow, in display order. An account entry is left out while its route is not
+     * declared.
      *
      * @param User $user User component of the current request.
      *
@@ -60,20 +60,23 @@ final class Navigation
             ],
         ];
 
-        if ($user->isGuest) {
+        if ($routes->signup !== null && $user->isGuest) {
             $items[] = [
                 'label' => 'Sign up',
                 'route' => $routes->signup,
             ];
+        }
+
+        if ($routes->login !== null && $user->isGuest) {
             $items[] = [
                 'label' => 'Login',
                 'route' => $routes->login,
             ];
-
-            return $items;
         }
 
-        if ($user->can('viewUsers')) {
+        $mayList = $routes->indexPermission !== null && !$user->isGuest && $user->can($routes->indexPermission);
+
+        if ($routes->index !== null && $mayList) {
             $items[] = [
                 'label' => 'Users',
                 'route' => $routes->index,
